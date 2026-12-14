@@ -81,9 +81,9 @@ export default function SignalCard({ xgb, rsi14, loading }: SignalCardProps) {
             {/* Probability Gauge */}
             <div className="mb-5">
               <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 tabular-nums">
-                <span>Short (&le;44%)</span>
+                <span>Short (&le;{Math.round(xgb.short_threshold * 100)}%)</span>
                 <span>Neutral</span>
-                <span>Long (&ge;56%)</span>
+                <span>Long (&ge;{Math.round(xgb.long_threshold * 100)}%)</span>
               </div>
               <div className="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden relative">
                 <div

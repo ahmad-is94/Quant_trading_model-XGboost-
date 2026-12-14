@@ -28,8 +28,8 @@ SCALER_PATH = MODELS_DIR / "scaler.joblib"
 META_PATH = MODELS_DIR / "model_meta.json"
 BACKTEST_PATH = MODELS_DIR / "backtest_metrics.json"
 
-LONG_THRESHOLD = 0.56
-SHORT_THRESHOLD = 0.44
+LONG_THRESHOLD = 0.62
+SHORT_THRESHOLD = 0.38
 
 app = FastAPI(
     title="XAU/USD Quantitative & Agentic AI Analyst API",

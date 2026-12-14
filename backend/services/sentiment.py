@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import time
@@ -176,6 +177,62 @@ def _score_headline(headline: str, hf_token: str, hf_available: bool) -> tuple[f
     return vader_score, "VADER Lexicon", hf_available
 
 
+def _score_batch_via_groq(headlines: list[str], groq_key: str) -> tuple[list[float] | None, str]:
+    """Fallback: score all headlines for Gold (XAU/USD) impact in one Groq JSON call."""
+    if not groq_key or not headlines:
+        return None, ""
+
+    candidates: list[str] = []
+    for m in (
+        os.getenv("GROQ_MODEL", "").strip(),
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+    ):
+        if m and m not in candidates:
+            candidates.append(m)
+
+    system_prompt = (
+        "You are a quantitative financial sentiment engine specializing in Gold (XAU/USD). "
+        "Given a JSON list of numbered news headlines, score each headline's directional impact "
+        "on Gold (XAU/USD) from -1.0 (strongly bearish for Gold, e.g., hawkish Fed, rate hikes, "
+        "strong USD/yields) to +1.0 (strongly bullish for Gold, e.g., dovish Fed, rate cuts, "
+        "geopolitical safe-haven demand, weak USD), with 0.0 for neutral. "
+        'Return ONLY a valid JSON object: {"scores": [s0, s1, ...]} with exact same length as input.'
+    )
+    user_payload = json.dumps([{"i": i, "headline": h} for i, h in enumerate(headlines)])
+
+    for model_id in candidates:
+        try:
+            resp = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {groq_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": model_id,
+                    "temperature": 0.0,
+                    "response_format": {"type": "json_object"},
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_payload},
+                    ],
+                },
+                timeout=30,
+            )
+            if resp.status_code != 200:
+                continue
+            content = resp.json()["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            scores = parsed.get("scores")
+            if isinstance(scores, list) and len(scores) == len(headlines):
+                clamped = [max(-1.0, min(1.0, float(s))) for s in scores]
+                return clamped, f"Groq {model_id}"
+        except Exception:
+            continue
+    return None, ""
+
+
 def _sentiment_label(score: float) -> str:
     if score >= 0.15:
         return "Bullish"
@@ -196,6 +253,7 @@ def get_live_sentiment(force_refresh: bool = False) -> dict[str, Any]:
 
     finnhub_key = os.getenv("FINNHUB_API_KEY", "").strip()
     hf_token = os.getenv("HF_TOKEN", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
 
     news_source = "Finnhub"
     articles = _fetch_finnhub_news(finnhub_key, limit=12)
@@ -204,17 +262,55 @@ def get_live_sentiment(force_refresh: bool = False) -> dict[str, Any]:
         articles = _fetch_yahoo_rss_news(limit=12)
 
     now_dt = datetime.now(timezone.utc)
+    titles = [art["title"] for art in articles]
+
+    # Tier 1: Hugging Face Inference API (ProsusAI/finbert -> distilroberta)
+    scores: list[float] | None = None
+    scorer_used = "VADER Lexicon"
+    if hf_token and titles:
+        hf_scores: list[float] = []
+        hf_ok = True
+        for title in titles:
+            s, abort = _score_via_hf(title, hf_token, "ProsusAI/finbert")
+            if s is not None:
+                hf_scores.append(s)
+                scorer_used = "ProsusAI/finbert"
+                continue
+            if abort:
+                hf_ok = False
+                break
+            s, abort = _score_via_hf(
+                title, hf_token, "mrm8488/distilroberta-finetuned-financial-news-sentiment-analysis"
+            )
+            if s is not None:
+                hf_scores.append(s)
+                scorer_used = "distilroberta-financial"
+                continue
+            hf_ok = False
+            break
+        if hf_ok and len(hf_scores) == len(titles):
+            scores = hf_scores
+
+    # Tier 2: Groq LLM financial sentiment fallback (when HF returns 401/402/403 or is unset)
+    if scores is None and groq_key and titles:
+        groq_scores, groq_label = _score_batch_via_groq(titles, groq_key)
+        if groq_scores is not None:
+            scores = groq_scores
+            scorer_used = groq_label
+
+    # Tier 3: Final offline VADER Lexicon fallback
+    if scores is None:
+        scores = [float(_vader.polarity_scores(t)["compound"]) for t in titles]
+        scorer_used = "VADER Lexicon"
+
     scored_items = []
     weighted_sum = 0.0
     weight_total = 0.0
-    scorer_used = "VADER Lexicon"
-    hf_available = bool(hf_token)
 
-    for art in articles:
+    for art, score in zip(articles, scores):
         pub_dt: datetime = art["published_at"]
         hours_ago = max(0.0, (now_dt - pub_dt).total_seconds() / 3600.0)
         weight = math.exp(-hours_ago / DECAY_TAU_HOURS)
-        score, scorer_used, hf_available = _score_headline(art["title"], hf_token, hf_available)
 
         weighted_sum += weight * score
         weight_total += weight
