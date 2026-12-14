@@ -14,8 +14,8 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BACKEND_DIR / "models"
 METRICS_PATH = MODELS_DIR / "backtest_metrics.json"
 
-LONG_THRESHOLD = 0.56
-SHORT_THRESHOLD = 0.44
+LONG_THRESHOLD = 0.62
+SHORT_THRESHOLD = 0.38
 ROUND_TRIP_COST = 0.0003  # 0.03% spread/slippage per position change
 
 

@@ -44,5 +44,35 @@ Open `http://localhost:3000`.
 
 ## Cloud Deployment (Split-Cloud)
 
-- **Backend (Hugging Face Spaces / Render)**: Deploy `backend/` using `backend/Dockerfile` (exposes port `7860`). Set the 4 API keys as secrets/environment variables.
-- **Frontend (Netlify)**: Connect `frontend/` (`netlify.toml` is preconfigured with `command = "npm run build"`, `publish = "out"`). Set `NEXT_PUBLIC_API_URL` to your deployed backend URL.
+### Backend → Hugging Face Spaces (Docker)
+
+1. Create a new Space at https://huggingface.co/new-space → SDK **Docker** → name e.g. `xau-quant-analyst-api`.
+2. In the Space **Settings → Variables and secrets**, add secrets: `GROQ_API_KEY`, `HF_TOKEN`, `FINNHUB_API_KEY`, `TWELVE_DATA_API_KEY`.
+3. Push the **contents of `backend/`** (it already contains the Space `README.md` front-matter, `Dockerfile` on port `7860`, trained `models/`, and cached `data/`):
+
+```bash
+git clone https://huggingface.co/spaces/<user>/xau-quant-analyst-api hf-space
+cp -r backend/* backend/.dockerignore hf-space/   # never copy backend/.env or .venv
+cd hf-space
+git lfs install && git lfs track "*.parquet" "*.joblib"
+git add . && git commit -m "Deploy backend" && git push
+```
+
+4. Verify: `https://<user>-xau-quant-analyst-api.hf.space/health`.
+
+### Frontend → Netlify
+
+1. Netlify → **Add new site → Import from Git** (or `netlify deploy`).
+2. **Base directory:** `frontend` · **Build command:** `npm run build` · **Publish directory:** `out` (pre-set in `frontend/netlify.toml`).
+3. **Environment variable:** `NEXT_PUBLIC_API_URL=https://<user>-xau-quant-analyst-api.hf.space` (it is baked in at build time, so redeploy after changing it).
+
+CLI alternative:
+
+```bash
+cd frontend
+set NEXT_PUBLIC_API_URL=https://<user>-xau-quant-analyst-api.hf.space   # PowerShell: $env:NEXT_PUBLIC_API_URL="..."
+npm run build
+npx netlify-cli deploy --prod --dir=out
+```
+
+> **HF_TOKEN permissions:** the token must be a *fine-grained* token with **"Make calls to Inference Providers"** enabled, otherwise FinBERT returns HTTP 403 and the app falls back to VADER.

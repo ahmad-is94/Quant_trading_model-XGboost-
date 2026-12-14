@@ -1,11 +1,18 @@
 FROM python:3.11-slim
 
-WORKDIR /app
+# Hugging Face Spaces runs containers as UID 1000
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
 
-COPY requirements.txt .
+COPY --chown=user requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY --chown=user . .
+
+USER user
+ENV PYTHONUNBUFFERED=1 \
+    HOME=/home/user \
+    PATH=/home/user/.local/bin:$PATH
 
 EXPOSE 7860
 
