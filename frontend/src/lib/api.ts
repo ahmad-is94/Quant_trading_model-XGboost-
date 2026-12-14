@@ -71,6 +71,35 @@ export interface TechnicalIndicators {
   sma_50: number | null;
 }
 
+export type ConsensusSignal = "BUY" | "NEUTRAL" | "SELL" | "N/A";
+
+export interface ConsensusIndicator {
+  name: string;
+  value: number | null;
+  signal: ConsensusSignal;
+}
+
+export interface TechnicalSummary {
+  rating: "STRONG SELL" | "SELL" | "NEUTRAL" | "BUY" | "STRONG BUY";
+  counts: {
+    buy: number;
+    neutral: number;
+    sell: number;
+  };
+  moving_averages: ConsensusIndicator[];
+  oscillators: ConsensusIndicator[];
+}
+
+export interface MarketNewsItem {
+  title: string;
+  url: string;
+  sources: string[];
+  published_at: string;
+  hours_ago: number;
+  impact: "HIGH IMPACT" | "MARKET";
+  sentiment: "Bullish" | "Bearish" | "Neutral";
+}
+
 export interface ScoredHeadline {
   title: string;
   source: string;
@@ -121,6 +150,7 @@ export interface AnalyzeResponse {
   atr_14: number;
   rsi_14: number;
   indicators: TechnicalIndicators;
+  technical_summary: TechnicalSummary;
   chart_data: {
     candles: CandlePoint[];
     signal_markers: SignalMarker[];
@@ -128,6 +158,7 @@ export interface AnalyzeResponse {
   xgb_signal: XGBSignal | null;
   quant_signal: QuantSignal;
   sentiment: SentimentData;
+  market_news: MarketNewsItem[];
   trade_plan: TradePlan;
   briefing: AnalystBriefing;
 }

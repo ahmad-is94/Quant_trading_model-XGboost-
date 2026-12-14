@@ -8,6 +8,8 @@ import SignalCard from "@/components/SignalCard";
 import SentimentCard from "@/components/SentimentCard";
 import BacktestCard from "@/components/BacktestCard";
 import BriefingPanel from "@/components/BriefingPanel";
+import TechnicalSummaryCard from "@/components/TechnicalSummaryCard";
+import MarketNewsCard from "@/components/MarketNewsCard";
 import {
   fetchAnalyze,
   fetchBacktest,
@@ -94,51 +96,71 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Row 1: Price Chart (2 cols) + XGBoost Signal Card (1 col) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2">
-            <PriceChart
-              symbol={symbol}
-              timeframe={timeframe}
-              onTimeframeChange={setTimeframe}
-              candles={analyze?.chart_data.candles ?? []}
-              markers={analyze?.chart_data.signal_markers ?? []}
-              loading={loadingAnalyze}
-            />
-          </div>
-          <div>
+        <PriceChart
+          symbol={symbol}
+          timeframe={timeframe}
+          onTimeframeChange={setTimeframe}
+          candles={analyze?.chart_data.candles ?? []}
+          markers={analyze?.chart_data.signal_markers ?? []}
+          loading={loadingAnalyze}
+        />
+
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          <section className="space-y-5">
+            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-amber-300">
+                Our Quantitative Model Desk
+              </h2>
+              <p className="mt-1 text-[11px] text-slate-400">
+                {symbol === "XAU/USD"
+                  ? "Trained Gold XGBoost, model drivers, ATR risk plan, and out-of-sample validation."
+                  : "Rules-based technical-momentum composite, ATR risk plan, and AI risk briefing; no pair-specific trained model is applied."}
+              </p>
+            </div>
             <SignalCard
               signalData={analyze?.quant_signal ?? null}
               indicators={analyze?.indicators ?? null}
               loading={loadingAnalyze}
             />
-          </div>
-        </div>
+            <BriefingPanel
+              symbol={symbol}
+              timeframe={timeframe}
+              briefing={analyze?.briefing ?? null}
+              tradePlan={analyze?.trade_plan ?? null}
+              loading={loadingAnalyze}
+            />
+            {symbol === "XAU/USD" ? (
+              <BacktestCard backtest={backtest} loading={loadingBacktest} />
+            ) : (
+              <div className="rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3 text-xs text-slate-400">
+                The walk-forward backtest is specific to the trained Gold XGBoost model.
+              </div>
+            )}
+          </section>
 
-        {/* Row 2: FinBERT Sentiment (1 col) + Walk-Forward Backtest (2 cols) */}
-        <div className={`grid grid-cols-1 gap-5 ${symbol === "XAU/USD" ? "lg:grid-cols-3" : ""}`}>
-          <div>
+          <section className="space-y-5">
+            <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 px-4 py-3">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-sky-300">
+                External Market Consensus — Investing.com Style
+              </h2>
+              <p className="mt-1 text-[11px] text-slate-400">
+                Candle-derived technical ratings and combined macro/pair headlines; independent of our model.
+              </p>
+            </div>
+            <TechnicalSummaryCard
+              summary={analyze?.technical_summary ?? null}
+              timeframe={timeframe}
+              loading={loadingAnalyze}
+            />
             <SentimentCard
               symbol={symbol}
               sentiment={analyze?.sentiment ?? null}
               loading={loadingAnalyze}
+              showHeadlines={false}
             />
-          </div>
-          {symbol === "XAU/USD" && (
-            <div className="lg:col-span-2">
-              <BacktestCard backtest={backtest} loading={loadingBacktest} />
-            </div>
-          )}
+            <MarketNewsCard items={analyze?.market_news ?? []} loading={loadingAnalyze} />
+          </section>
         </div>
-
-        {/* Row 3: Groq AI Portfolio Manager Briefing & ATR Execution Plan */}
-        <BriefingPanel
-          symbol={symbol}
-          timeframe={timeframe}
-          briefing={analyze?.briefing ?? null}
-          tradePlan={analyze?.trade_plan ?? null}
-          loading={loadingAnalyze}
-        />
       </main>
     </div>
   );

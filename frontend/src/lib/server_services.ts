@@ -7,6 +7,7 @@ import type {
   AnalystBriefing,
   CandlePoint,
   LivePrices,
+  MarketNewsItem,
   ScoredHeadline,
   SentimentData,
   TradePlan,
@@ -104,6 +105,7 @@ export interface LiveMarketContext {
 
 const marketCache: MarketCacheEntry = { timestamp: 0, data: null };
 const sentimentCache = new Map<string, SentimentCacheEntry>();
+const newsDeskCache = new Map<string, { timestamp: number; data: MarketNewsItem[] }>();
 
 async function fetchYahooChart(
   symbol: string,
@@ -300,6 +302,7 @@ export async function getLiveMarketContext(forceRefresh = false): Promise<LiveMa
 interface RawArticle {
   title: string;
   source: string;
+  provider: "Finnhub" | "Yahoo Finance RSS";
   url: string;
   publishedAt: Date;
 }
@@ -345,6 +348,7 @@ async function fetchFinnhubNews(apiKey: string, limit = 12, symbol = "XAU/USD"):
         out.push({
           title: headline,
           source: String(item?.source || "Finnhub"),
+          provider: "Finnhub",
           url: String(item?.url || ""),
           publishedAt: new Date(ts),
         });
@@ -365,10 +369,18 @@ async function fetchYahooRssNews(limit = 12, symbol = "XAU/USD"): Promise<RawArt
     "EUR/USD": "EURUSD=X",
     QQQ: "QQQ",
   };
+  const rssSymbols = Array.from(
+    new Set([
+      yahooSymbol[symbol] ?? "GC=F",
+      "GC=F",
+      "DX-Y.NYB",
+      "EURUSD=X",
+    ])
+  );
   try {
     const resp = await fetch(
       `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(
-        yahooSymbol[symbol] ?? "GC=F"
+        rssSymbols.join(",")
       )}&region=US&lang=en-US`,
       {
         headers: { "User-Agent": "Mozilla/5.0" },
@@ -390,7 +402,8 @@ async function fetchYahooRssNews(limit = 12, symbol = "XAU/USD"): Promise<RawArt
       if (title) {
         out.push({
           title,
-          source: "Yahoo Finance RSS",
+          source: "Yahoo Finance",
+          provider: "Yahoo Finance RSS",
           url,
           publishedAt: Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate,
         });
@@ -516,6 +529,91 @@ function sentimentLabel(score: number): "Bullish" | "Bearish" | "Neutral" {
   if (score >= 0.15) return "Bullish";
   if (score <= -0.15) return "Bearish";
   return "Neutral";
+}
+
+export async function getMarketNews(
+  forceRefresh = false,
+  symbol = "XAU/USD"
+): Promise<MarketNewsItem[]> {
+  const now = Date.now();
+  const cached = newsDeskCache.get(symbol);
+  if (!forceRefresh && cached && now - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
+  const finnhubKey = (process.env.FINNHUB_API_KEY || "").trim();
+  const [selectedFinnhub, macroFinnhub, yahooArticles] = await Promise.all([
+    fetchFinnhubNews(finnhubKey, 18, symbol),
+    symbol === "XAU/USD" ? Promise.resolve([]) : fetchFinnhubNews(finnhubKey, 12, "XAU/USD"),
+    fetchYahooRssNews(24, symbol),
+  ]);
+  const deduplicated = new Map<
+    string,
+    { article: RawArticle; sources: Set<string> }
+  >();
+
+  for (const article of [...selectedFinnhub, ...macroFinnhub, ...yahooArticles]) {
+    const key = article.title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!key) continue;
+    const previous = deduplicated.get(key);
+    if (previous) {
+      previous.sources.add(article.provider);
+      if (article.publishedAt > previous.article.publishedAt) {
+        previous.article = article;
+      }
+    } else {
+      deduplicated.set(key, { article, sources: new Set([article.provider]) });
+    }
+  }
+
+  const highImpactTerms = [
+    "federal reserve",
+    "fed ",
+    "fomc",
+    "powell",
+    "interest rate",
+    "rate decision",
+    "rate hike",
+    "rate cut",
+    "inflation",
+    "cpi",
+    "pce",
+    "payroll",
+    "jobs report",
+    "treasury",
+    "treasury yield",
+    "yield",
+    "usd",
+    "dollar",
+    "dxy",
+    "dollar index",
+    "ecb",
+    "european central bank",
+    "geopolitical",
+    "sanction",
+    "tariff",
+  ];
+  const items = Array.from(deduplicated.values())
+    .sort((a, b) => b.article.publishedAt.getTime() - a.article.publishedAt.getTime())
+    .slice(0, 30)
+    .map(({ article, sources }): MarketNewsItem => {
+      const hoursAgo = Math.max(0, (now - article.publishedAt.getTime()) / 3600000);
+      const lowTitle = article.title.toLowerCase();
+      return {
+        title: article.title,
+        url: article.url,
+        sources: Array.from(sources).sort(),
+        published_at: article.publishedAt.toISOString(),
+        hours_ago: Math.round(hoursAgo * 10) / 10,
+        impact: highImpactTerms.some((term) => lowTitle.includes(term))
+          ? "HIGH IMPACT"
+          : "MARKET",
+        sentiment: sentimentLabel(lexiconScore(article.title)),
+      };
+    });
+
+  newsDeskCache.set(symbol, { timestamp: now, data: items });
+  return items;
 }
 
 export async function getLiveSentiment(

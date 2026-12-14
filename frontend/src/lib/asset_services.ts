@@ -1,4 +1,10 @@
-import type { CandlePoint, SignalMarker } from "@/lib/api";
+import type {
+  CandlePoint,
+  ConsensusIndicator,
+  ConsensusSignal,
+  SignalMarker,
+  TechnicalSummary,
+} from "@/lib/api";
 
 export const ASSET_SYMBOLS = ["XAU/USD", "XAG/USD", "BTC/USD", "EUR/USD", "QQQ"] as const;
 export type AssetSymbol = (typeof ASSET_SYMBOLS)[number];
@@ -28,6 +34,7 @@ export interface AssetMarketContext {
   candles: CandlePoint[];
   signal_markers: SignalMarker[];
   indicators: TechnicalIndicators;
+  technical_summary: TechnicalSummary;
   momentum_score: number;
   signal: "BUY" | "SELL" | "HOLD";
 }
@@ -146,14 +153,14 @@ async function fetchYahoo(
       : "1d";
   const range =
     timeframe === "1H"
-      ? "1mo"
+      ? "3mo"
       : timeframe === "1W"
-      ? "3mo"
+      ? "2y"
       : timeframe === "4H"
-      ? "3mo"
+      ? "1y"
       : timeframe === "1D"
-      ? "6mo"
-      : "2y";
+      ? "2y"
+      : "5y";
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(
     ASSET_CONFIG[symbol].yahoo
   )}?range=${range}&interval=${interval}`;
@@ -296,6 +303,208 @@ function calculateIndicators(bars: Bar[]) {
   return { candles: enriched, indicatorRows };
 }
 
+function calculateAdx(bars: Bar[], period = 14): {
+  adx: number | null;
+  plusDi: number | null;
+  minusDi: number | null;
+} {
+  if (bars.length < period * 2) return { adx: null, plusDi: null, minusDi: null };
+  const trueRanges: number[] = [];
+  const plusMoves: number[] = [];
+  const minusMoves: number[] = [];
+  for (let index = 0; index < bars.length; index++) {
+    const current = bars[index];
+    const previous = bars[index - 1];
+    trueRanges.push(
+      previous
+        ? Math.max(
+            current.high - current.low,
+            Math.abs(current.high - previous.close),
+            Math.abs(current.low - previous.close)
+          )
+        : current.high - current.low
+    );
+    if (!previous) {
+      plusMoves.push(0);
+      minusMoves.push(0);
+      continue;
+    }
+    const upMove = current.high - previous.high;
+    const downMove = previous.low - current.low;
+    plusMoves.push(upMove > downMove && upMove > 0 ? upMove : 0);
+    minusMoves.push(downMove > upMove && downMove > 0 ? downMove : 0);
+  }
+
+  let smoothedTr = trueRanges.slice(1, period + 1).reduce((sum, value) => sum + value, 0);
+  let smoothedPlus = plusMoves.slice(1, period + 1).reduce((sum, value) => sum + value, 0);
+  let smoothedMinus = minusMoves.slice(1, period + 1).reduce((sum, value) => sum + value, 0);
+  const dxValues: number[] = new Array(bars.length).fill(Number.NaN);
+  let plusDi = 0;
+  let minusDi = 0;
+  for (let index = period; index < bars.length; index++) {
+    if (index > period) {
+      smoothedTr = smoothedTr - smoothedTr / period + trueRanges[index];
+      smoothedPlus = smoothedPlus - smoothedPlus / period + plusMoves[index];
+      smoothedMinus = smoothedMinus - smoothedMinus / period + minusMoves[index];
+    }
+    plusDi = smoothedTr > 0 ? (100 * smoothedPlus) / smoothedTr : 0;
+    minusDi = smoothedTr > 0 ? (100 * smoothedMinus) / smoothedTr : 0;
+    const diTotal = plusDi + minusDi;
+    dxValues[index] = diTotal > 0 ? (100 * Math.abs(plusDi - minusDi)) / diTotal : 0;
+  }
+
+  let adx = dxValues.slice(period, period * 2).reduce((sum, value) => sum + value, 0) / period;
+  for (let index = period * 2; index < bars.length; index++) {
+    adx = (adx * (period - 1) + dxValues[index]) / period;
+  }
+  return { adx, plusDi, minusDi };
+}
+
+function calculateTechnicalSummary(
+  bars: Bar[],
+  indicatorRows: TechnicalIndicators[]
+): TechnicalSummary {
+  const closes = bars.map((bar) => bar.close);
+  const highs = bars.map((bar) => bar.high);
+  const lows = bars.map((bar) => bar.low);
+  const latest = bars.length - 1;
+  const close = closes[latest];
+  const movingAverages: ConsensusIndicator[] = [];
+
+  for (const period of [10, 20, 50, 100]) {
+    const sma =
+      latest + 1 >= period
+        ? closes.slice(latest - period + 1, latest + 1).reduce((sum, value) => sum + value, 0) / period
+        : null;
+    const emaValues = ema(closes, period);
+    for (const [name, value] of [
+      [`SMA ${period}`, sma],
+      [`EMA ${period}`, latest + 1 >= period ? emaValues[latest] : null],
+    ] as Array<[string, number | null]>) {
+      movingAverages.push({
+        name,
+        value,
+        signal:
+          value === null
+            ? "N/A"
+            : close > value
+            ? "BUY"
+            : close < value
+            ? "SELL"
+            : "NEUTRAL",
+      });
+    }
+  }
+  const sma200 =
+    latest + 1 >= 200
+      ? closes.slice(latest - 199, latest + 1).reduce((sum, value) => sum + value, 0) / 200
+      : null;
+  movingAverages.push({
+    name: "SMA 200",
+    value: sma200,
+    signal:
+      sma200 === null
+        ? "N/A"
+        : close > sma200
+        ? "BUY"
+        : close < sma200
+        ? "SELL"
+        : "NEUTRAL",
+  });
+
+  const rsi = indicatorRows[latest]?.rsi_14 ?? null;
+  const rsiSignal: ConsensusSignal =
+    rsi === null ? "N/A" : rsi <= 30 ? "BUY" : rsi >= 70 ? "SELL" : "NEUTRAL";
+  const ema12 = ema(closes, 12);
+  const ema26 = ema(closes, 26);
+  const macdValues = closes.map((_, index) => ema12[index] - ema26[index]);
+  const macdLine = macdValues[latest];
+  const macdSignalLine = ema(macdValues, 9)[latest];
+  const macdHistogram = macdLine - macdSignalLine;
+  const macdSignal: ConsensusSignal =
+    macdHistogram > 0 ? "BUY" : macdHistogram < 0 ? "SELL" : "NEUTRAL";
+
+  const stochasticStart = Math.max(0, bars.length - 14);
+  const stochasticHigh = Math.max(...highs.slice(stochasticStart));
+  const stochasticLow = Math.min(...lows.slice(stochasticStart));
+  const stochasticK =
+    stochasticHigh === stochasticLow
+      ? null
+      : (100 * (close - stochasticLow)) / (stochasticHigh - stochasticLow);
+  const stochasticSignal: ConsensusSignal =
+    stochasticK === null ? "N/A" : stochasticK <= 20 ? "BUY" : stochasticK >= 80 ? "SELL" : "NEUTRAL";
+
+  const typicalPrices = bars.map((bar) => (bar.high + bar.low + bar.close) / 3);
+  const cciWindow = typicalPrices.slice(-20);
+  const typicalAverage =
+    cciWindow.length === 20
+      ? cciWindow.reduce((sum, value) => sum + value, 0) / 20
+      : null;
+  const meanDeviation =
+    typicalAverage === null
+      ? null
+      : cciWindow.reduce((sum, value) => sum + Math.abs(value - typicalAverage), 0) / 20;
+  const cci =
+    typicalAverage === null || meanDeviation === null || meanDeviation === 0
+      ? null
+      : (typicalPrices[latest] - typicalAverage) / (0.015 * meanDeviation);
+  const cciSignal: ConsensusSignal =
+    cci === null ? "N/A" : cci <= -100 ? "BUY" : cci >= 100 ? "SELL" : "NEUTRAL";
+
+  const adxValues = calculateAdx(bars);
+  const adxSignal: ConsensusSignal =
+    adxValues.adx === null
+      ? "N/A"
+      : adxValues.adx < 25
+      ? "NEUTRAL"
+      : adxValues.plusDi! > adxValues.minusDi!
+      ? "BUY"
+      : adxValues.minusDi! > adxValues.plusDi!
+      ? "SELL"
+      : "NEUTRAL";
+
+  const highestHigh = Math.max(...highs.slice(stochasticStart));
+  const lowestLow = Math.min(...lows.slice(stochasticStart));
+  const williamsR =
+    highestHigh === lowestLow
+      ? null
+      : (-100 * (highestHigh - close)) / (highestHigh - lowestLow);
+  const williamsSignal: ConsensusSignal =
+    williamsR === null ? "N/A" : williamsR <= -80 ? "BUY" : williamsR >= -20 ? "SELL" : "NEUTRAL";
+
+  const oscillators: ConsensusIndicator[] = [
+    { name: "RSI 14", value: rsi, signal: rsiSignal },
+    { name: "MACD (12,26)", value: macdLine, signal: macdSignal },
+    { name: "Stochastic %K", value: stochasticK, signal: stochasticSignal },
+    { name: "CCI 20", value: cci, signal: cciSignal },
+    { name: "ADX 14", value: adxValues.adx, signal: adxSignal },
+    { name: "Williams %R", value: williamsR, signal: williamsSignal },
+  ];
+  const allIndicators = [...movingAverages, ...oscillators];
+  const buy = allIndicators.filter((indicator) => indicator.signal === "BUY").length;
+  const sell = allIndicators.filter((indicator) => indicator.signal === "SELL").length;
+  const neutral = allIndicators.filter((indicator) => indicator.signal === "NEUTRAL").length;
+  const total = buy + sell + neutral;
+  const balance = total > 0 ? (buy - sell) / total : 0;
+  const rating: TechnicalSummary["rating"] =
+    balance >= 0.6
+      ? "STRONG BUY"
+      : balance >= 0.2
+      ? "BUY"
+      : balance <= -0.6
+      ? "STRONG SELL"
+      : balance <= -0.2
+      ? "SELL"
+      : "NEUTRAL";
+
+  return {
+    rating,
+    counts: { buy, neutral, sell },
+    moving_averages: movingAverages,
+    oscillators,
+  };
+}
+
 function signalFromScore(score: number): "BUY" | "SELL" | "HOLD" {
   return score >= 0.18 ? "BUY" : score <= -0.18 ? "SELL" : "HOLD";
 }
@@ -344,7 +553,7 @@ export async function getAssetMarketContext(
       : timeframe === "1D"
       ? 120
       : 52;
-  const outputsize = timeframe === "1W" ? 60 : timeframe === "1Y" ? 104 : displayCount;
+  const outputsize = 260;
   const apiKey = (process.env.TWELVE_DATA_API_KEY || "").trim();
   let bars: Bar[] = [];
   let quotePrice: number | null = null;
@@ -363,7 +572,7 @@ export async function getAssetMarketContext(
     twelveDataError = error;
   }
 
-  if (bars.length < 20) {
+  if (bars.length < 200) {
     try {
       const result = await fetchYahoo(symbol, timeframe);
       bars = result.bars;
@@ -425,6 +634,7 @@ export async function getAssetMarketContext(
       sma_20: latestIndicators.sma_20 === null ? null : Math.round(latestIndicators.sma_20 * 100) / 100,
       sma_50: latestIndicators.sma_50 === null ? null : Math.round(latestIndicators.sma_50 * 100) / 100,
     },
+    technical_summary: calculateTechnicalSummary(bars, indicatorRows),
     momentum_score: Math.round(currentScore * 1000) / 1000,
     signal: currentSignal,
   };

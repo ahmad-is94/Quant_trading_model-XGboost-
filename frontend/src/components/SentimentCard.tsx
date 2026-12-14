@@ -8,9 +8,15 @@ interface SentimentCardProps {
   symbol: string;
   sentiment: SentimentData | null;
   loading: boolean;
+  showHeadlines?: boolean;
 }
 
-export default function SentimentCard({ symbol, sentiment, loading }: SentimentCardProps) {
+export default function SentimentCard({
+  symbol,
+  sentiment,
+  loading,
+  showHeadlines = true,
+}: SentimentCardProps) {
   const score = sentiment?.aggregate_score ?? 0;
   // Map [-1, 1] -> [0, 100]%
   const meterPct = Math.min(100, Math.max(0, ((score + 1) / 2) * 100));
@@ -76,14 +82,14 @@ export default function SentimentCard({ symbol, sentiment, loading }: SentimentC
             </div>
           </div>
 
-          {/* Headlines List */}
-          <div className="space-y-2 max-h-[230px] overflow-y-auto pr-1">
-            {sentiment.headlines.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">
-                No recent {symbol}-relevant headlines returned.
-              </p>
-            ) : (
-              sentiment.headlines.map((item, idx) => {
+          {showHeadlines && (
+            <div className="space-y-2 max-h-[230px] overflow-y-auto pr-1">
+              {sentiment.headlines.length === 0 ? (
+                <p className="text-xs text-slate-400 py-4 text-center">
+                  No recent {symbol}-relevant headlines returned.
+                </p>
+              ) : (
+                sentiment.headlines.map((item, idx) => {
                 const pill =
                   item.label === "Bullish"
                     ? "text-emerald-400 bg-emerald-500/10"
@@ -121,9 +127,10 @@ export default function SentimentCard({ symbol, sentiment, loading }: SentimentC
                     </span>
                   </div>
                 );
-              })
-            )}
-          </div>
+                })
+              )}
+            </div>
+          )}
         </>
       ) : null}
     </section>

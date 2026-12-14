@@ -1,6 +1,6 @@
 # XAU/USD Quantitative & Agentic AI Analyst
 
-Multi-asset quantitative research terminal for Gold (`XAU/USD`), Silver (`XAG/USD`), Bitcoin (`BTC/USD`), Euro/USD (`EUR/USD`), and Nasdaq 100 (`QQQ`). Gold uses the trained walk-forward XGBoost model; other assets use a clearly labeled technical-momentum composite, live sentiment, ATR-based risk management, and an AI risk-desk briefing. Candles and SMA overlays support `1H`, `4H`, `1D`, `1W`, and `1Y` views.
+Multi-asset quantitative research terminal for Gold (`XAU/USD`), Silver (`XAG/USD`), Bitcoin (`BTC/USD`), Euro/USD (`EUR/USD`), and Nasdaq 100 (`QQQ`). Its split desk places the trained Gold walk-forward XGBoost model beside an independent candle-based technical consensus, with live sentiment and deduplicated Finnhub/Yahoo macro and market headlines. Candles and SMA overlays support `1H`, `4H`, `1D`, `1W`, and `1Y` views.
 
 ## Architecture
 

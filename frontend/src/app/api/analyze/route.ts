@@ -18,6 +18,7 @@ import {
   generateAnalystBriefing,
   generateAssetAnalystBriefing,
   getLiveMarketContext,
+  getMarketNews,
   getLiveSentiment,
 } from "@/lib/server_services";
 import type { QuantSignal, SignalMarker, XGBSignal } from "@/lib/api";
@@ -54,16 +55,14 @@ export async function GET(request: NextRequest) {
 
   try {
     const refresh = request.nextUrl.searchParams.get("refresh") === "true";
-    const [chart, sentiment, market] = await Promise.all([
-      symbol === "XAU/USD" && requestedTimeframe === "1D"
-        ? Promise.resolve(null)
-        : getAssetMarketContext(symbol, requestedTimeframe, refresh),
+    const [chart, sentiment, market, marketNews] = await Promise.all([
+      getAssetMarketContext(symbol, requestedTimeframe, refresh),
       getLiveSentiment(refresh, symbol),
       symbol === "XAU/USD" ? getLiveMarketContext(refresh) : Promise.resolve(null),
+      getMarketNews(refresh, symbol),
     ]);
 
     if (symbol !== "XAU/USD") {
-      if (!chart) throw new Error("Asset chart context is unavailable.");
       const { quote, indicators, momentum_score: momentumScore, signal } = chart;
       const tradePlan = computeAtrTradePlan(signal, quote.price, indicators.atr_14);
       const briefing = await generateAssetAnalystBriefing({
@@ -92,10 +91,12 @@ export async function GET(request: NextRequest) {
         atr_14: indicators.atr_14,
         rsi_14: indicators.rsi_14,
         indicators,
+        technical_summary: chart.technical_summary,
         chart_data: { candles: chart.candles, signal_markers: chart.signal_markers },
         xgb_signal: null,
         quant_signal: quantSignal,
         sentiment,
+        market_news: marketNews,
         trade_plan: tradePlan,
         briefing,
       });
@@ -140,21 +141,9 @@ export async function GET(request: NextRequest) {
         });
       }
     }
-    const markers = requestedTimeframe === "1D" ? modelMarkers : chart?.signal_markers ?? [];
-    const indicators = chart?.indicators ?? {
-      rsi_14: market.rsi_14,
-      macd: latestRow.features.macd_hist_norm,
-      atr_14: market.atr_14,
-      sma_20: latestRow.sma_20,
-      sma_50: latestRow.sma_50,
-    };
-    const quote = chart?.quote ?? {
-      symbol,
-      price: market.prices.xau_usd,
-      change: market.prices.change_usd,
-      change_pct: market.prices.change_pct,
-      source: market.prices.xau_source,
-    };
+    const markers = requestedTimeframe === "1D" ? modelMarkers : chart.signal_markers;
+    const indicators = chart.indicators;
+    const quote = chart.quote;
     const tradePlan = computeAtrTradePlan(signal, market.prices.xau_usd, market.atr_14);
     const briefing = await generateAnalystBriefing({
       prices: market.prices,
@@ -167,17 +156,22 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       symbol,
       timeframe: requestedTimeframe,
-      updated_at: chart?.updated_at ?? market.updated_at,
-      cache_hit: market.cache_hit && (chart?.cache_hit ?? true),
+      updated_at: chart.updated_at,
+      cache_hit: market.cache_hit && chart.cache_hit,
       quote,
       prices: market.prices,
       atr_14: market.atr_14,
       rsi_14: market.rsi_14,
       indicators,
-      chart_data: { candles: chart?.candles ?? market.candles, signal_markers: markers },
+      technical_summary: chart.technical_summary,
+      chart_data: {
+        candles: requestedTimeframe === "1D" ? market.candles : chart.candles,
+        signal_markers: markers,
+      },
       xgb_signal: xgbSignal,
       quant_signal: quantSignal,
       sentiment,
+      market_news: marketNews,
       trade_plan: tradePlan,
       briefing,
     });
