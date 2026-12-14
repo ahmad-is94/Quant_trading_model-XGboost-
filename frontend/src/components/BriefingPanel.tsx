@@ -5,12 +5,16 @@ import { Sparkles, ShieldAlert } from "lucide-react";
 import type { AnalystBriefing, TradePlan } from "@/lib/api";
 
 interface BriefingPanelProps {
+  symbol: string;
+  timeframe: string;
   briefing: AnalystBriefing | null;
   tradePlan: TradePlan | null;
   loading: boolean;
 }
 
 export default function BriefingPanel({
+  symbol,
+  timeframe,
   briefing,
   tradePlan,
   loading,
@@ -21,7 +25,7 @@ export default function BriefingPanel({
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-amber-400" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-            Groq AI Portfolio Manager Briefing &amp; ATR Execution Plan
+            {symbol} AI Risk Desk Briefing &amp; ATR Execution Plan
           </h2>
         </div>
         {briefing && (
@@ -99,7 +103,9 @@ export default function BriefingPanel({
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 text-slate-400">ATR (14-Day)</td>
+                      <td className="py-2.5 text-slate-400">
+                        ATR (14 · {symbol === "XAU/USD" ? "1D model" : timeframe})
+                      </td>
                       <td className="py-2.5 text-right font-mono text-slate-200 tabular-nums">
                         ${tradePlan.atr_14.toFixed(2)}
                       </td>

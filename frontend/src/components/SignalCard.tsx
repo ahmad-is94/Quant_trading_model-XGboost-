@@ -2,16 +2,17 @@
 
 import React from "react";
 import { Cpu, ArrowUpRight, ArrowDownRight, Minus } from "lucide-react";
-import type { XGBSignal } from "@/lib/api";
+import type { QuantSignal, TechnicalIndicators } from "@/lib/api";
 
 interface SignalCardProps {
-  xgb: XGBSignal | null;
-  rsi14: number | null;
+  signalData: QuantSignal | null;
+  indicators: TechnicalIndicators | null;
   loading: boolean;
 }
 
-export default function SignalCard({ xgb, rsi14, loading }: SignalCardProps) {
-  const signal = xgb?.signal ?? "HOLD";
+export default function SignalCard({ signalData, indicators, loading }: SignalCardProps) {
+  const signal = signalData?.signal ?? "HOLD";
+  const isXgb = signalData?.model_label.includes("XGBoost") ?? false;
   const badgeClasses =
     signal === "BUY"
       ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/40"
@@ -33,28 +34,28 @@ export default function SignalCard({ xgb, rsi14, loading }: SignalCardProps) {
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-amber-400" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-              XGBoost Quant Signal
+              {signalData?.model_label ?? "Quantitative Signal"}
             </h2>
           </div>
-          {rsi14 !== null && (
+          {indicators && (
             <span className="text-xs text-slate-400 tabular-nums">
-              RSI(14): <strong className="text-slate-200">{rsi14.toFixed(1)}</strong>
+              RSI(14): <strong className="text-slate-200">{indicators.rsi_14.toFixed(1)}</strong>
             </span>
           )}
         </div>
 
-        {loading && !xgb ? (
+        {loading && !signalData ? (
           <div className="space-y-3">
             <div className="h-14 bg-slate-800/60 animate-pulse rounded-lg" />
             <div className="h-24 bg-slate-800/60 animate-pulse rounded-lg" />
           </div>
-        ) : xgb ? (
+        ) : signalData ? (
           <>
             {/* Signal Badge & Confidence */}
             <div className="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-lg p-3.5 mb-4">
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">
-                  Next-Day Regime
+                  {isXgb ? "Next-Day Regime" : "Technical Signal"}
                 </div>
                 <span
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-base font-bold border ${badgeClasses}`}
@@ -67,39 +68,43 @@ export default function SignalCard({ xgb, rsi14, loading }: SignalCardProps) {
               </div>
               <div className="text-right">
                 <div className="text-[11px] uppercase tracking-wider text-slate-400">
-                  P(Bullish)
+                {isXgb ? "P(Bullish)" : "Momentum Score"}
                 </div>
                 <div className="text-2xl font-bold text-slate-100 tabular-nums">
-                  {(xgb.prob_bullish * 100).toFixed(1)}%
+                {isXgb
+                  ? `${(((signalData.score + 1) / 2) * 100).toFixed(1)}%`
+                  : `${signalData.score >= 0 ? "+" : ""}${(signalData.score * 100).toFixed(1)} / 100`}
                 </div>
                 <div className="text-[11px] text-slate-400 tabular-nums">
-                  Confidence: {xgb.confidence_pct.toFixed(1)}%
+                {isXgb ? "Confidence" : "Composite confidence"}: {signalData.confidence_pct.toFixed(1)}%
                 </div>
               </div>
             </div>
 
             {/* Probability Gauge */}
+            {isXgb && (
             <div className="mb-5">
               <div className="flex justify-between text-[11px] text-slate-400 mb-1.5 tabular-nums">
-                <span>Short (&le;{Math.round(xgb.short_threshold * 100)}%)</span>
+                <span>Short (&le;{Math.round((signalData.short_threshold ?? 0.38) * 100)}%)</span>
                 <span>Neutral</span>
-                <span>Long (&ge;{Math.round(xgb.long_threshold * 100)}%)</span>
+                <span>Long (&ge;{Math.round((signalData.long_threshold ?? 0.62) * 100)}%)</span>
               </div>
               <div className="h-2.5 w-full bg-slate-800 rounded-full overflow-hidden relative">
                 <div
                   className={`h-full ${barColor} transition-all duration-500`}
-                  style={{ width: `${Math.min(100, Math.max(0, xgb.prob_bullish * 100))}%` }}
+                style={{ width: `${Math.min(100, Math.max(0, ((signalData.score + 1) / 2) * 100))}%` }}
                 />
               </div>
             </div>
+            )}
 
             {/* Top 3 Feature Drivers */}
-            <div>
+            {signalData.top_drivers.length > 0 && <div>
               <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-2">
                 Top Model Feature Drivers
               </div>
               <div className="space-y-2">
-                {xgb.top_drivers.map((drv) => (
+                {signalData.top_drivers.map((drv) => (
                   <div
                     key={drv.feature}
                     className="flex items-center justify-between text-xs bg-slate-950/50 border border-slate-800/70 rounded-md px-3 py-2"
@@ -114,7 +119,22 @@ export default function SignalCard({ xgb, rsi14, loading }: SignalCardProps) {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
+            {!isXgb && indicators && (
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {[
+                  ["MACD", indicators.macd.toFixed(4)],
+                  ["ATR (14)", indicators.atr_14.toFixed(4)],
+                  ["SMA 20", indicators.sma_20?.toFixed(4) ?? "—"],
+                  ["SMA 50", indicators.sma_50?.toFixed(4) ?? "—"],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-md border border-slate-800 bg-slate-950/50 px-3 py-2">
+                    <span className="text-slate-500">{label}</span>
+                    <strong className="float-right text-slate-200 tabular-nums">{value}</strong>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         ) : null}
       </div>

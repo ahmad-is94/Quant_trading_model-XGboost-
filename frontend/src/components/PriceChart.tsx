@@ -6,12 +6,24 @@ import { CandlestickChart } from "lucide-react";
 import type { CandlePoint, SignalMarker } from "@/lib/api";
 
 interface PriceChartProps {
+  symbol: string;
+  timeframe: string;
+  onTimeframeChange: (timeframe: string) => void;
   candles: CandlePoint[];
   markers: SignalMarker[];
   loading: boolean;
 }
 
-export default function PriceChart({ candles, markers, loading }: PriceChartProps) {
+const timeframes = ["1H", "4H", "1D", "1W", "1Y"];
+
+export default function PriceChart({
+  symbol,
+  timeframe,
+  onTimeframeChange,
+  candles,
+  markers,
+  loading,
+}: PriceChartProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -113,10 +125,28 @@ export default function PriceChart({ candles, markers, loading }: PriceChartProp
         <div className="flex items-center gap-2">
           <CandlestickChart className="h-4 w-4 text-amber-400" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-            XAU/USD 90-Day Price Action &amp; Signal Overlay
+            {symbol} Price Action &amp; Signal Overlay
           </h2>
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+            {timeframes.map((period) => (
+              <button
+                key={period}
+                type="button"
+                aria-pressed={timeframe === period}
+                onClick={() => onTimeframeChange(period)}
+                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold transition ${
+                  timeframe === period
+                    ? "bg-amber-500 text-slate-950"
+                    : "text-slate-400 hover:text-slate-100"
+                }`}
+              >
+                {period}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-4 text-xs text-slate-400">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-4 rounded bg-amber-400 inline-block" /> SMA 20
           </span>
@@ -129,8 +159,16 @@ export default function PriceChart({ candles, markers, loading }: PriceChartProp
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-rose-400 inline-block" /> SELL
           </span>
+          </div>
         </div>
       </div>
+      <p className="mb-2 text-[10px] text-slate-500">
+        {symbol === "XAU/USD" && timeframe === "1D"
+          ? "Signal markers: trained XGBoost history"
+          : symbol === "XAU/USD"
+          ? "Signal markers: timeframe-specific technical momentum; XGBoost remains daily"
+          : "Signal markers: timeframe-specific technical momentum composite"}
+      </p>
 
       {loading && candles.length === 0 ? (
         <div className="h-[360px] w-full rounded-lg bg-slate-800/50 animate-pulse" />

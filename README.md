@@ -1,11 +1,11 @@
 # XAU/USD Quantitative & Agentic AI Analyst
 
-End-to-end institutional Gold (`XAU/USD`) quantitative research terminal combining a leak-free walk-forward XGBoost model, FinBERT macro news sentiment, ATR-based risk management, and a Groq `llama-3.3-70b-versatile` portfolio manager briefing.
+Multi-asset quantitative research terminal for Gold (`XAU/USD`), Silver (`XAG/USD`), Bitcoin (`BTC/USD`), Euro/USD (`EUR/USD`), and Nasdaq 100 (`QQQ`). Gold uses the trained walk-forward XGBoost model; other assets use a clearly labeled technical-momentum composite, live sentiment, ATR-based risk management, and an AI risk-desk briefing. Candles and SMA overlays support `1H`, `4H`, `1D`, `1W`, and `1Y` views.
 
 ## Architecture
 
 - **`backend/`**: FastAPI + Python 3.11+ ML pipeline (`yfinance`, `scikit-learn`, `xgboost`, `joblib`) and live services (`Twelve Data`, `Finnhub`, `Hugging Face Inference API`, `Groq`) with graceful zero-crash fallbacks.
-- **`frontend/`**: Next.js 14 static-exportable (`output: 'export'`) institutional dark-slate & gold dashboard (`lightweight-charts`, `recharts`, `tailwindcss`).
+- **`frontend/`**: Next.js 14 dashboard and server-side market-data/API routes (`lightweight-charts`, `recharts`, `tailwindcss`), deployed on Netlify with the Next.js plugin.
 
 ## Quick Start (Local)
 
@@ -36,7 +36,6 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ```bash
 cd frontend
 npm install
-# Optional: set NEXT_PUBLIC_API_URL=http://localhost:8000 in .env.local
 npm run dev
 ```
 
@@ -63,16 +62,17 @@ git add . && git commit -m "Deploy backend" && git push
 ### Frontend → Netlify
 
 1. Netlify → **Add new site → Import from Git** (or `netlify deploy`).
-2. **Base directory:** `frontend` · **Build command:** `npm run build` · **Publish directory:** `out` (pre-set in `frontend/netlify.toml`).
-3. **Environment variable:** `NEXT_PUBLIC_API_URL=https://<user>-xau-quant-analyst-api.hf.space` (it is baked in at build time, so redeploy after changing it).
+2. The root `netlify.toml` configures **Base directory:** `frontend`, **Build command:** `npm run build`, and the Next.js plugin.
+3. In **Site configuration → Environment variables**, add `TWELVE_DATA_API_KEY`, `FINNHUB_API_KEY`, and `GROQ_API_KEY`. `HF_TOKEN` is optional and is used for Gold FinBERT sentiment; non-Gold sentiment prefers Groq. Keep these keys in Netlify settings, not in source files.
+4. The Next.js server routes use Twelve Data first and Yahoo Finance as the market-data fallback. Redeploy after changing environment variables.
 
 CLI alternative:
 
 ```bash
 cd frontend
-set NEXT_PUBLIC_API_URL=https://<user>-xau-quant-analyst-api.hf.space   # PowerShell: $env:NEXT_PUBLIC_API_URL="..."
 npm run build
-npx netlify-cli deploy --prod --dir=out
+cd ..
+npx netlify-cli deploy --prod --build
 ```
 
 > **HF_TOKEN permissions:** the token must be a *fine-grained* token with **"Make calls to Inference Providers"** enabled, otherwise FinBERT returns HTTP 403 and the app falls back to VADER.

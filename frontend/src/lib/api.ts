@@ -13,7 +13,7 @@ export interface LivePrices {
 }
 
 export interface CandlePoint {
-  date: string;
+  date: string | number;
   open: number;
   high: number;
   low: number;
@@ -24,7 +24,7 @@ export interface CandlePoint {
 }
 
 export interface SignalMarker {
-  date: string;
+  date: string | number;
   signal: "BUY" | "SELL";
   price: number;
   prob_bullish: number;
@@ -43,6 +43,32 @@ export interface XGBSignal {
   long_threshold: number;
   short_threshold: number;
   top_drivers: FeatureDriver[];
+}
+
+export interface QuantSignal {
+  signal: "BUY" | "SELL" | "HOLD";
+  model_label: string;
+  score: number;
+  confidence_pct: number;
+  top_drivers: FeatureDriver[];
+  long_threshold?: number;
+  short_threshold?: number;
+}
+
+export interface MarketQuote {
+  symbol: string;
+  price: number;
+  change: number;
+  change_pct: number;
+  source: string;
+}
+
+export interface TechnicalIndicators {
+  rsi_14: number;
+  macd: number;
+  atr_14: number;
+  sma_20: number | null;
+  sma_50: number | null;
 }
 
 export interface ScoredHeadline {
@@ -86,16 +112,21 @@ export interface AnalystBriefing {
 }
 
 export interface AnalyzeResponse {
+  symbol: string;
+  timeframe: string;
   updated_at: string;
   cache_hit: boolean;
-  prices: LivePrices;
+  quote: MarketQuote;
+  prices: LivePrices | null;
   atr_14: number;
   rsi_14: number;
+  indicators: TechnicalIndicators;
   chart_data: {
     candles: CandlePoint[];
     signal_markers: SignalMarker[];
   };
-  xgb_signal: XGBSignal;
+  xgb_signal: XGBSignal | null;
+  quant_signal: QuantSignal;
   sentiment: SentimentData;
   trade_plan: TradePlan;
   briefing: AnalystBriefing;
@@ -134,10 +165,8 @@ export interface HealthResponse {
   trained_at_utc: string | null;
 }
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
-
 async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(path, {
     method: "GET",
     headers: { Accept: "application/json" },
     cache: "no-store",
@@ -149,8 +178,14 @@ async function fetchJson<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function fetchAnalyze(refresh = false): Promise<AnalyzeResponse> {
-  return fetchJson<AnalyzeResponse>(refresh ? "/api/analyze?refresh=true" : "/api/analyze");
+export function fetchAnalyze(
+  symbol = "XAU/USD",
+  timeframe = "1D",
+  refresh = false
+): Promise<AnalyzeResponse> {
+  const params = new URLSearchParams({ symbol, timeframe });
+  if (refresh) params.set("refresh", "true");
+  return fetchJson<AnalyzeResponse>(`/api/analyze?${params.toString()}`);
 }
 
 export function fetchBacktest(): Promise<BacktestResponse> {

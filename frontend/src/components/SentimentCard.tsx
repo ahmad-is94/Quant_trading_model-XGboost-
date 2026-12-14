@@ -5,11 +5,12 @@ import { Newspaper, ExternalLink } from "lucide-react";
 import type { SentimentData } from "@/lib/api";
 
 interface SentimentCardProps {
+  symbol: string;
   sentiment: SentimentData | null;
   loading: boolean;
 }
 
-export default function SentimentCard({ sentiment, loading }: SentimentCardProps) {
+export default function SentimentCard({ symbol, sentiment, loading }: SentimentCardProps) {
   const score = sentiment?.aggregate_score ?? 0;
   // Map [-1, 1] -> [0, 100]%
   const meterPct = Math.min(100, Math.max(0, ((score + 1) / 2) * 100));
@@ -27,7 +28,7 @@ export default function SentimentCard({ sentiment, loading }: SentimentCardProps
         <div className="flex items-center gap-2">
           <Newspaper className="h-4 w-4 text-amber-400" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
-            FinBERT Macro Sentiment
+            {symbol === "XAU/USD" ? "FinBERT Macro Sentiment" : `${symbol} AI Sentiment`}
           </h2>
         </div>
         {sentiment && (
@@ -79,7 +80,7 @@ export default function SentimentCard({ sentiment, loading }: SentimentCardProps
           <div className="space-y-2 max-h-[230px] overflow-y-auto pr-1">
             {sentiment.headlines.length === 0 ? (
               <p className="text-xs text-slate-400 py-4 text-center">
-                No recent macro headlines returned.
+                No recent {symbol}-relevant headlines returned.
               </p>
             ) : (
               sentiment.headlines.map((item, idx) => {

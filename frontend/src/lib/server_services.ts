@@ -12,6 +12,7 @@ import type {
   TradePlan,
   XGBSignal,
 } from "@/lib/api";
+import type { AssetQuote, TechnicalIndicators } from "@/lib/asset_services";
 
 const TROY_OZ_TO_GRAMS = 31.1035;
 const TOLA_TO_GRAMS = 11.6638;
@@ -102,7 +103,7 @@ export interface LiveMarketContext {
 }
 
 const marketCache: MarketCacheEntry = { timestamp: 0, data: null };
-const sentimentCache: SentimentCacheEntry = { timestamp: 0, data: null };
+const sentimentCache = new Map<string, SentimentCacheEntry>();
 
 async function fetchYahooChart(
   symbol: string,
@@ -303,16 +304,32 @@ interface RawArticle {
   publishedAt: Date;
 }
 
-function matchesMacroKeywords(text: string): boolean {
+function matchesAssetKeywords(text: string, symbol: string): boolean {
   const low = text.toLowerCase();
-  return KEYWORDS.some((kw) => low.includes(kw));
+  if (symbol === "XAU/USD") return KEYWORDS.some((kw) => low.includes(kw));
+  const keywords: Record<string, string[]> = {
+    "XAG/USD": ["silver", "xag", "precious metal", "metals market"],
+    "BTC/USD": ["bitcoin", "btc", "crypto", "cryptocurrency", "digital asset"],
+    "EUR/USD": ["euro", "eur/usd", "ecb", "european central bank", "eurozone", "dollar"],
+    QQQ: ["nasdaq", "qqq", "technology stocks", "tech stocks", "nvidia", "apple", "microsoft"],
+  };
+  return (keywords[symbol] ?? []).some((keyword) => low.includes(keyword));
 }
 
-async function fetchFinnhubNews(apiKey: string, limit = 12): Promise<RawArticle[]> {
+async function fetchFinnhubNews(apiKey: string, limit = 12, symbol = "XAU/USD"): Promise<RawArticle[]> {
   if (!apiKey) return [];
   try {
+    const now = new Date();
+    const from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const to = now.toISOString().slice(0, 10);
+    const newsUrl =
+      symbol === "QQQ"
+        ? `https://finnhub.io/api/v1/company-news?symbol=QQQ&from=${from}&to=${to}&token=${encodeURIComponent(apiKey)}`
+        : `https://finnhub.io/api/v1/news?category=${
+            symbol === "BTC/USD" ? "crypto" : symbol === "EUR/USD" ? "forex" : "general"
+          }&token=${encodeURIComponent(apiKey)}`;
     const resp = await fetch(
-      `https://finnhub.io/api/v1/news?category=general&token=${encodeURIComponent(apiKey)}`,
+      newsUrl,
       { cache: "no-store", signal: AbortSignal.timeout(10000) }
     );
     if (!resp.ok) return [];
@@ -323,7 +340,7 @@ async function fetchFinnhubNews(apiKey: string, limit = 12): Promise<RawArticle[
       const headline = String(item?.headline || "").trim();
       const summary = String(item?.summary || "").trim();
       if (!headline) continue;
-      if (matchesMacroKeywords(`${headline} ${summary}`)) {
+      if (matchesAssetKeywords(`${headline} ${summary}`, symbol)) {
         const ts = typeof item.datetime === "number" ? item.datetime * 1000 : Date.now();
         out.push({
           title: headline,
@@ -340,10 +357,19 @@ async function fetchFinnhubNews(apiKey: string, limit = 12): Promise<RawArticle[
   }
 }
 
-async function fetchYahooRssNews(limit = 12): Promise<RawArticle[]> {
+async function fetchYahooRssNews(limit = 12, symbol = "XAU/USD"): Promise<RawArticle[]> {
+  const yahooSymbol: Record<string, string> = {
+    "XAU/USD": "GC=F",
+    "XAG/USD": "SI=F",
+    "BTC/USD": "BTC-USD",
+    "EUR/USD": "EURUSD=X",
+    QQQ: "QQQ",
+  };
   try {
     const resp = await fetch(
-      "https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,DX-Y.NYB&region=US&lang=en-US",
+      `https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(
+        yahooSymbol[symbol] ?? "GC=F"
+      )}&region=US&lang=en-US`,
       {
         headers: { "User-Agent": "Mozilla/5.0" },
         cache: "no-store",
@@ -419,7 +445,8 @@ async function scoreViaHF(
 
 async function scoreBatchViaGroq(
   headlines: string[],
-  groqKey: string
+  groqKey: string,
+  symbol = "XAU/USD"
 ): Promise<{ scores: number[] | null; provider: string }> {
   if (!groqKey || headlines.length === 0) return { scores: null, provider: "" };
   const candidates = Array.from(
@@ -433,11 +460,9 @@ async function scoreBatchViaGroq(
   );
 
   const systemPrompt =
-    "You are a quantitative financial sentiment engine specializing in Gold (XAU/USD). " +
+    `You are a quantitative financial sentiment engine specializing in ${symbol}. ` +
     "Given a JSON list of numbered news headlines, score each headline's directional impact " +
-    "on Gold (XAU/USD) from -1.0 (strongly bearish for Gold, e.g., hawkish Fed, rate hikes, " +
-    "strong USD/yields) to +1.0 (strongly bullish for Gold, e.g., dovish Fed, rate cuts, " +
-    "geopolitical safe-haven demand, weak USD), with 0.0 for neutral. " +
+    `on ${symbol} from -1.0 (strongly bearish) to +1.0 (strongly bullish), with 0.0 for neutral. ` +
     'Return ONLY a valid JSON object: {"scores": [s0, s1, ...]} with exact same length as input.';
 
   const userPayload = JSON.stringify(headlines.map((headline, i) => ({ i, headline })));
@@ -493,10 +518,14 @@ function sentimentLabel(score: number): "Bullish" | "Bearish" | "Neutral" {
   return "Neutral";
 }
 
-export async function getLiveSentiment(forceRefresh = false): Promise<SentimentData> {
+export async function getLiveSentiment(
+  forceRefresh = false,
+  symbol = "XAU/USD"
+): Promise<SentimentData> {
   const nowMs = Date.now();
-  if (!forceRefresh && sentimentCache.data && nowMs - sentimentCache.timestamp < CACHE_TTL_MS) {
-    return sentimentCache.data;
+  const cached = sentimentCache.get(symbol);
+  if (!forceRefresh && cached && nowMs - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data!;
   }
 
   const finnhubKey = (process.env.FINNHUB_API_KEY || "").trim();
@@ -504,18 +533,27 @@ export async function getLiveSentiment(forceRefresh = false): Promise<SentimentD
   const groqKey = (process.env.GROQ_API_KEY || "").trim();
 
   let newsSource = "Finnhub";
-  let articles = await fetchFinnhubNews(finnhubKey, 12);
+  let articles = await fetchFinnhubNews(finnhubKey, 12, symbol);
   if (articles.length === 0) {
     newsSource = "Yahoo Finance RSS";
-    articles = await fetchYahooRssNews(12);
+    articles = await fetchYahooRssNews(12, symbol);
   }
 
   const titles = articles.map((a) => a.title);
   let scores: number[] | null = null;
   let scorerUsed = "Financial Lexicon";
 
+  // Groq is the preferred sentiment scorer for non-gold assets.
+  if (symbol !== "XAU/USD" && groqKey && titles.length > 0) {
+    const groqRes = await scoreBatchViaGroq(titles, groqKey, symbol);
+    if (groqRes.scores !== null) {
+      scores = groqRes.scores;
+      scorerUsed = groqRes.provider;
+    }
+  }
+
   // Tier 1: HF FinBERT
-  if (hfToken && titles.length > 0) {
+  if (scores === null && hfToken && titles.length > 0) {
     const hfScores: number[] = [];
     let ok = true;
     for (const title of titles) {
@@ -549,7 +587,7 @@ export async function getLiveSentiment(forceRefresh = false): Promise<SentimentD
 
   // Tier 2: Groq LLM batch financial sentiment fallback
   if (scores === null && groqKey && titles.length > 0) {
-    const groqRes = await scoreBatchViaGroq(titles, groqKey);
+    const groqRes = await scoreBatchViaGroq(titles, groqKey, symbol);
     if (groqRes.scores !== null) {
       scores = groqRes.scores;
       scorerUsed = groqRes.provider;
@@ -593,8 +631,7 @@ export async function getLiveSentiment(forceRefresh = false): Promise<SentimentD
     updated_at: new Date().toISOString(),
   };
 
-  sentimentCache.timestamp = nowMs;
-  sentimentCache.data = result;
+  sentimentCache.set(symbol, { timestamp: nowMs, data: result });
   return result;
 }
 
@@ -744,4 +781,112 @@ export async function generateAnalystBriefing(ctx: {
   }
 
   return fallbackBriefing(ctx);
+}
+
+export async function generateAssetAnalystBriefing(ctx: {
+  quote: AssetQuote;
+  indicators: TechnicalIndicators;
+  momentum_score: number;
+  signal: "BUY" | "SELL" | "HOLD";
+  sentiment: SentimentData;
+  trade_plan: TradePlan;
+}): Promise<AnalystBriefing> {
+  const { quote, indicators, momentum_score, signal, sentiment, trade_plan: plan } = ctx;
+  const fallback: AnalystBriefing = {
+    macro_technical: `${quote.symbol} is ${quote.change_pct >= 0 ? "up" : "down"} ${Math.abs(
+      quote.change_pct
+    ).toFixed(2)}% at ${quote.price.toLocaleString(undefined, {
+      maximumFractionDigits: 4,
+    })}. RSI(14) is ${indicators.rsi_14.toFixed(1)}, MACD is ${indicators.macd.toFixed(
+      4
+    )}, and the technical-momentum composite is ${(momentum_score * 100).toFixed(
+      1
+    )}/100; this is a rules-based score, not a trained prediction model.`,
+    sentiment_event_risk: `${sentiment.label} sentiment (${sentiment.scorer} via ${
+      sentiment.news_source
+    }) is ${sentiment.aggregate_score >= 0 ? "+" : ""}${sentiment.aggregate_score.toFixed(
+      3
+    )} across ${sentiment.headline_count} ${quote.symbol}-relevant headlines. Treat headline coverage as incomplete when relevant news is unavailable.`,
+    execution_risk_plan: `The technical signal is ${signal}. For research reference only, ATR(14) is ${plan.atr_14.toFixed(
+      4
+    )}; the illustrative stop is ${plan.stop_loss.toFixed(
+      4
+    )} and target is ${plan.take_profit.toFixed(4)} (${plan.risk_reward} risk/reward).`,
+    provider: "Rule-Based Technical Momentum Briefing",
+    generated_at: new Date().toISOString(),
+  };
+  const groqKey = (process.env.GROQ_API_KEY || "").trim();
+  if (!groqKey) return fallback;
+
+  const systemPrompt =
+    `You are a quantitative risk analyst covering ${quote.symbol}. ` +
+    "Write a concise risk-desk briefing as JSON with exactly three string fields: " +
+    '"macro_technical", "sentiment_event_risk", and "execution_risk_plan". ' +
+    "Cite the supplied numbers, clearly describe the momentum score as a technical composite rather than an ML prediction, " +
+    "and do not give investment advice or invent facts.";
+  const models = Array.from(
+    new Set(
+      [
+        "llama-3.3-70b-versatile",
+        (process.env.GROQ_MODEL || "").trim(),
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+      ].filter(Boolean)
+    )
+  );
+  const context = {
+    quote,
+    indicators,
+    momentum_score,
+    signal,
+    sentiment: {
+      label: sentiment.label,
+      aggregate_score: sentiment.aggregate_score,
+      headline_count: sentiment.headline_count,
+      headlines: sentiment.headlines.slice(0, 5).map((headline) => headline.title),
+    },
+    trade_plan: plan,
+  };
+
+  for (const model of models) {
+    try {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${groqKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: JSON.stringify(context) },
+          ],
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(25000),
+      });
+      if (!response.ok) continue;
+      const json = await response.json();
+      const parsed = JSON.parse(json?.choices?.[0]?.message?.content);
+      if (
+        typeof parsed?.macro_technical === "string" &&
+        typeof parsed?.sentiment_event_risk === "string" &&
+        typeof parsed?.execution_risk_plan === "string"
+      ) {
+        return {
+          macro_technical: parsed.macro_technical,
+          sentiment_event_risk: parsed.sentiment_event_risk,
+          execution_risk_plan: parsed.execution_risk_plan,
+          provider: `Groq ${model}`,
+          generated_at: new Date().toISOString(),
+        };
+      }
+    } catch {
+      continue;
+    }
+  }
+  return fallback;
 }
