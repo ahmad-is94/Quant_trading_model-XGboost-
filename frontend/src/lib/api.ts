@@ -134,8 +134,7 @@ export interface HealthResponse {
   trained_at_utc: string | null;
 }
 
-const API_BASE =
-  (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
 
 async function fetchJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -159,5 +158,5 @@ export function fetchBacktest(): Promise<BacktestResponse> {
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>("/health");
+  return fetchJson<HealthResponse>("/api/health");
 }

@@ -1,0 +1,83 @@
+{
+  "model_type": "XGBClassifier",
+  "features": [
+    "dist_sma_20",
+    "dist_sma_50",
+    "rsi_14",
+    "macd_hist_norm",
+    "atr_pct_14",
+    "bb_pos_20",
+    "dxy_ret_1d",
+    "dxy_ret_5d",
+    "dxy_ret_20d",
+    "us10y_diff_1d",
+    "us10y_diff_5d",
+    "us10y_diff_20d",
+    "corr_gold_dxy_20",
+    "corr_gold_10y_20"
+  ],
+  "feature_importances": [
+    {
+      "feature": "atr_pct_14",
+      "importance": 0.079415
+    },
+    {
+      "feature": "dxy_ret_5d",
+      "importance": 0.077998
+    },
+    {
+      "feature": "us10y_diff_5d",
+      "importance": 0.074798
+    },
+    {
+      "feature": "macd_hist_norm",
+      "importance": 0.074741
+    },
+    {
+      "feature": "us10y_diff_1d",
+      "importance": 0.074693
+    },
+    {
+      "feature": "corr_gold_10y_20",
+      "importance": 0.073168
+    },
+    {
+      "feature": "dist_sma_20",
+      "importance": 0.070663
+    },
+    {
+      "feature": "corr_gold_dxy_20",
+      "importance": 0.070644
+    },
+    {
+      "feature": "dxy_ret_1d",
+      "importance": 0.070542
+    },
+    {
+      "feature": "us10y_diff_20d",
+      "importance": 0.069892
+    },
+    {
+      "feature": "rsi_14",
+      "importance": 0.069247
+    },
+    {
+      "feature": "bb_pos_20",
+      "importance": 0.068774
+    },
+    {
+      "feature": "dxy_ret_20d",
+      "importance": 0.065651
+    },
+    {
+      "feature": "dist_sma_50",
+      "importance": 0.059773
+    }
+  ],
+  "train_window_days": 756,
+  "train_samples_non_neutral": 612,
+  "train_start_date": "2023-12-11",
+  "train_end_date": "2026-12-11",
+  "positive_class_ratio": 0.5784,
+  "trained_at_utc": "2026-12-14T15:38:35.154431+00:00"
+}
