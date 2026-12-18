@@ -80,3 +80,5 @@ npx netlify-cli deploy --prod --build
 
 for live demonstration   open this link...
 https://personal-ai-model-xgal4.netlify.app/
+Google drive link for live video demo..
+https://drive.google.com/drive/folders/1gEcrG1GffcdamiKWre437vm-mzVWcshs
