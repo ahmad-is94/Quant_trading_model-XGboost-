@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Introduction to AI Capstone Report — Ahmad Ali (70177681)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      padding: 15mm 17mm 16mm 17mm;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    /* Running Header & Footer */
+    .running-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 5px;
+      margin-bottom: 12px;
+      font-size: 7.8pt;
+      color: #64748b;
+      letter-spacing: 0.3px;
+    }
+    .running-footer {
+      position: absolute;
+      bottom: 10mm;
+      left: 17mm;
+      right: 17mm;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 5px;
+      font-size: 7.8pt;
+      color: #64748b;
+    }
+    /* Cover Page */
+    .cover-page {
+      background: linear-gradient(180deg, #0f172a 0%, #0f172a 39%, #ffffff 39%, #ffffff 100%);
+      padding: 0;
+    }
+    .cover-top {
+      padding: 24mm 20mm 16mm 20mm;
+      color: #f8fafc;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid #eab308;
+      color: #facc15;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+    }
+    .cover-title {
+      font-size: 23pt;
+      font-weight: 800;
+      line-height: 1.18;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .cover-subtitle {
+      font-size: 11.2pt;
+      color: #cbd5e1;
+      line-height: 1.45;
+      max-width: 165mm;
+    }
+    .gold-rule {
+      height: 4px;
+      width: 68mm;
+      background: linear-gradient(90deg, #eab308, #f59e0b);
+      margin-top: 18px;
+      border-radius: 2px;
+    }
+    .cover-body {
+      padding: 15mm 20mm 14mm 20mm;
+    }
+    .meta-card {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #d97706;
+      border-radius: 6px;
+      padding: 14px 18px;
+      background: #f8fafc;
+      margin-bottom: 18px;
+    }
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .meta-grid td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 10pt;
+    }
+    .meta-grid tr:last-child td {
+      border-bottom: none;
+    }
+    .meta-label {
+      width: 34%;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      font-size: 8.2pt;
+      letter-spacing: 0.6px;
+    }
+    .meta-value {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 11px 10px;
+      text-align: center;
+      border-top: 3px solid #eab308;
+    }
+    .kpi-num {
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .kpi-lbl {
+      font-size: 7.4pt;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+    .toc-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px 16px;
+    }
+    .toc-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #0f172a;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .toc-list {
+      list-style: none;
+      font-size: 8.8pt;
+      columns: 2;
+      column-gap: 18px;
+    }
+    .toc-list li {
+      padding: 3px 0;
+      color: #334155;
+    }
+    /* Typography */
+    h1 {
+      font-size: 14.5pt;
+      color: #0f172a;
+      border-left: 4px solid #eab308;
+      padding-left: 9px;
+      margin: 4px 0 9px 0;
+      font-weight: 800;
+    }
+    h2 {
+      font-size: 10.6pt;
+      color: #1e293b;
+      margin: 10px 0 5px 0;
+      font-weight: 700;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 2px;
+    }
+    h3 {
+      font-size: 9.5pt;
+      color: #334155;
+      margin: 7px 0 3px 0;
+      font-weight: 700;
+    }
+    p {
+      margin-bottom: 7px;
+      text-align: justify;
+    }
+    ul, ol {
+      margin: 4px 0 8px 18px;
+    }
+    li {
+      margin-bottom: 3.5px;
+    }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.3pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 10px 0;
+      font-size: 8.3pt;
+    }
+    table.data-table th {
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: left;
+      padding: 5.5px 7px;
+      font-weight: 700;
+      font-size: 7.9pt;
+    }
+    table.data-table td {
+      padding: 5px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 5px;
+      padding: 8px 11px;
+      margin: 8px 0;
+      font-size: 8.8pt;
+    }
+    .callout-blue {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-left: 4px solid #0284c7;
+      border-radius: 5px;
+      padding: 8px 11px;
+      margin: 8px 0;
+      font-size: 8.8pt;
+    }
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 11px;
+      margin: 6px 0 8px 0;
+      font-family: "Cambria Math", Georgia, serif;
+      font-size: 9.4pt;
+      text-align: center;
+      color: #0f172a;
+    }
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 7.7pt;
+      line-height: 1.38;
+      padding: 9px 11px;
+      border-radius: 5px;
+      margin: 6px 0 9px 0;
+      white-space: pre;
+    }
+    .bar-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 8.2pt;
+    }
+    .bar-label {
+      width: 115px;
+      font-family: Consolas, monospace;
+      color: #334155;
+    }
+    .bar-track {
+      flex: 1;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #d97706, #eab308);
+    }
+    .bar-val {
+      width: 44px;
+      text-align: right;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 1px 6px; border-radius: 3px; font-weight: 700; font-size: 7.6pt; }
+    .badge-warn { background: #fef3c7; color: #92400e; padding: 1px 6px; border-radius: 3px; font-weight: 700; font-size: 7.6pt; }
+    .badge-crit { background: #fee2e2; color: #991b1b; padding: 1px 6px; border-radius: 3px; font-weight: 700; font-size: 7.6pt; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1: COVER PAGE ==================== -->
+  <section class="page cover-page">
+    <div class="cover-top">
+      <div class="cover-badge">Introduction to AI (AI-101L) · Capstone Technical Report</div>
+      <div class="cover-title">XAU/USD Quantitative &amp; Agentic AI Analyst</div>
+      <div class="cover-subtitle">
+        End-to-End Machine Learning System Engineering: Leak-Free Walk-Forward XGBoost,
+        Stationary Cross-Asset Features, Exact TypeScript Tree Inference, Macro Sentiment Fusion,
+        and Production Drift Governance
+      </div>
+      <div class="gold-rule"></div>
+    </div>
+
+    <div class="cover-body">
+      <div class="meta-card">
+        <table class="meta-grid">
+          <tr><td class="meta-label">Student Name</td><td class="meta-value">Ahmad Ali</td></tr>
+          <tr><td class="meta-label">SAP ID</td><td class="meta-value">70177681</td></tr>
+          <tr><td class="meta-label">Program &amp; Section</td><td class="meta-value">BSRAI — Section C</td></tr>
+          <tr><td class="meta-label">Course</td><td class="meta-value">Introduction to AI (AI-101L)</td></tr>
+          <tr><td class="meta-label">Professor / Instructor</td><td class="meta-value">Dr. M. Awais</td></tr>
+          <tr><td class="meta-label">GitHub Repository</td><td class="meta-value"><code>github.com/ahmad-is94/Quant_trading_model-XGboost-</code></td></tr>
+          <tr><td class="meta-label">Submission Date</td><td class="meta-value">December 18, 2026</td></tr>
+        </table>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-box">
+          <div class="kpi-num">1,953</div>
+          <div class="kpi-lbl">OOS Trading Days</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">0.27</div>
+          <div class="kpi-lbl">Walk-Forward Sharpe</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">51.98%</div>
+          <div class="kpi-lbl">Active Win Rate</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num">5.11e-8</div>
+          <div class="kpi-lbl">Python-TS Parity</div>
+        </div>
+      </div>
+
+      <div class="toc-box">
+        <div class="toc-title">Report Structure (Aligned with Figure 16.1 — 8 Lifecycle Stages)</div>
+        <ul class="toc-list">
+          <li><strong>Page 1:</strong> Title Page &amp; Project Metadata</li>
+          <li><strong>Page 2:</strong> Executive Summary &amp; Stage 1 Problem Framing</li>
+          <li><strong>Page 3:</strong> Stage 2 Data Provenance &amp; Anti-Leakage Hygiene</li>
+          <li><strong>Page 4:</strong> Stage 3 Stationary Features &amp; Robust Scaling</li>
+          <li><strong>Page 5:</strong> Stages 4–5 Walk-Forward Eval &amp; Error Analysis</li>
+          <li><strong>Page 6:</strong> Stages 6–7 Serverless Packaging &amp; TS Parity</li>
+          <li><strong>Page 7:</strong> Stage 8 Drift Monitor &amp; Responsible AI Register</li>
+          <li><strong>Page 8:</strong> Conclusion, Verification &amp; References</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 1 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 2: EXEC SUMMARY & STAGE 1 ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Introduction to AI · Dr. M. Awais</span>
+    </div>
+
+    <h1>Executive Summary</h1>
+    <p>
+      Financial time-series forecasting is prone to silent engineering failures: look-ahead leakage via
+      backward-filling or global scaling, non-stationary price memorization, optimistic in-sample backtests,
+      and fragile serving stacks. This Capstone delivers a production-deployed, end-to-end
+      <strong>XAU/USD (Gold) Quantitative &amp; Agentic AI Analyst</strong> engineered across all eight stages of
+      the machine learning lifecycle (Figure 16.1).
+    </p>
+    <p>
+      The system ingests 10 years of daily Gold (<code>GC=F</code>), US Dollar Index (<code>DX-Y.NYB</code>),
+      and US 10-Year Treasury Yield (<code>^TNX</code>) history (2,515 aligned rows), engineers 14 strictly
+      stationary features, trains a leak-free expanding-window <code>XGBClassifier</code> (250 trees, 2-day
+      embargo gap, fold-isolated <code>RobustScaler</code>), and evaluates out-of-sample performance across
+      <strong>1,953 trading days (2019-03-05 to 2026-12-03)</strong> with an explicit 0.03% round-trip
+      spread/slippage penalty. At production conviction thresholds (<code>0.62</code> Long / <code>0.38</code> Short),
+      the walk-forward strategy achieves a <strong>Sharpe Ratio of 0.27</strong>, <strong>Win Rate of 51.98%</strong>,
+      <strong>Profit Factor of 1.13</strong>, and <strong>Max Drawdown of -22.13%</strong> across 615 trades.
+    </p>
+    <p>
+      To eliminate Docker cold-start delays and split-cloud complexity, the trained XGBoost JSON trees and
+      <code>RobustScaler</code> parameters are compiled into a zero-dependency TypeScript inference engine
+      running natively inside Next.js serverless API routes on Netlify—verified against Python
+      <code>XGBClassifier.predict_proba()</code> to a maximum absolute error of <strong>5.11×10<sup>-8</sup></strong>
+      (7+ decimal places). Live predictions are fused with Twelve Data spot prices (including exact PKR/Tola
+      and PKR/10g conversions), Finnhub macro news scored by a resilient time-decayed sentiment pipeline,
+      deterministic 1.5×/3.0× ATR(14) risk levels, and a Groq <code>openai/gpt-oss-120b</code> portfolio briefing.
+    </p>
+
+    <h1>Stage 1: Problem Framing &amp; System Architecture</h1>
+    <h2>1.1 Research Objective &amp; Formal ML Formulation</h2>
+    <p>
+      Gold analysts—particularly in emerging USD/PKR bullion markets—must synthesize spot price action,
+      macroeconomic rate/dollar drivers, breaking Federal Reserve news, and volatility-adjusted risk sizing.
+      We formulate the core predictive task as binary next-day directional classification with a flat-noise
+      training filter. Given next-day return <em>r<sub>t+1</sub> = (Close<sub>t+1</sub> − Close<sub>t</sub>) / Close<sub>t</sub></em>:
+    </p>
+    <div class="formula-box">
+      y<sub>t</sub> = 1 if r<sub>t+1</sub> &gt; +0.0025 &nbsp;|&nbsp; y<sub>t</sub> = 0 if r<sub>t+1</sub> &lt; −0.0025 &nbsp;|&nbsp; dropped (train folds only) if |r<sub>t+1</sub>| &le; 0.0025
+    </div>
+    <p>
+      Predicted bullish probability <em>p<sub>t</sub> = P(y<sub>t</sub> = 1 | x<sub>t</sub>)</em> maps to
+      three actionable research stances: <strong>BUY (+1)</strong> when <em>p<sub>t</sub> &ge; 0.62</em>,
+      <strong>SELL (-1)</strong> when <em>p<sub>t</sub> &le; 0.38</em>, and <strong>HOLD (0)</strong> otherwise.
+      Autonomous live capital execution is explicitly out of scope; the system is designed strictly as a
+      transparent, educational quantitative decision-support terminal.
+    </p>
+
+    <h2>1.2 End-to-End Architecture Diagram</h2>
+    <svg width="100%" height="148" viewBox="0 0 680 148" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="8" width="152" height="54" rx="6" fill="#0f172a" stroke="#eab308" stroke-width="1.5"/>
+      <text x="80" y="29" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">Offline Python Pipeline</text>
+      <text x="80" y="43" fill="#cbd5e1" font-size="8" text-anchor="middle">yfinance 10y (GC=F, DXY, ^TNX)</text>
+      <text x="80" y="54" fill="#94a3b8" font-size="7.5" text-anchor="middle">ffill() only · 14 Stationary Features</text>
+
+      <line x1="156" y1="35" x2="180" y2="35" stroke="#64748b" stroke-width="1.6"/>
+      <polygon points="180,31 188,35 180,39" fill="#64748b"/>
+
+      <rect x="188" y="8" width="152" height="54" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+      <text x="264" y="29" fill="#38bdf8" font-size="9.5" font-weight="700" text-anchor="middle">Walk-Forward XGBoost</text>
+      <text x="264" y="43" fill="#cbd5e1" font-size="8" text-anchor="middle">250 Trees · 2d Embargo · RobustScaler</text>
+      <text x="264" y="54" fill="#94a3b8" font-size="7.5" text-anchor="middle">xgb_xau.json + scaler.json Export</text>
+
+      <line x1="340" y1="35" x2="364" y2="35" stroke="#64748b" stroke-width="1.6"/>
+      <polygon points="364,31 372,35 364,39" fill="#64748b"/>
+
+      <rect x="372" y="8" width="148" height="54" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+      <text x="446" y="29" fill="#34d399" font-size="9.5" font-weight="700" text-anchor="middle">Next.js Serverless API</text>
+      <text x="446" y="43" fill="#cbd5e1" font-size="8" text-anchor="middle">TS Tree Engine (5.11e-8 parity)</text>
+      <text x="446" y="54" fill="#94a3b8" font-size="7.5" text-anchor="middle">Twelve Data · Finnhub · Groq LLM</text>
+
+      <line x1="520" y1="35" x2="544" y2="35" stroke="#64748b" stroke-width="1.6"/>
+      <polygon points="544,31 552,35 544,39" fill="#64748b"/>
+
+      <rect x="552" y="8" width="124" height="54" rx="6" fill="#1e293b" stroke="#eab308" stroke-width="1.5"/>
+      <text x="614" y="29" fill="#facc15" font-size="9.5" font-weight="700" text-anchor="middle">Netlify Terminal UI</text>
+      <text x="614" y="43" fill="#cbd5e1" font-size="8" text-anchor="middle">5 Institutional Cards</text>
+      <text x="614" y="54" fill="#94a3b8" font-size="7.5" text-anchor="middle">PKR/Tola · ATR 1:2 R:R</text>
+
+      <rect x="188" y="86" width="332" height="52" rx="6" fill="#f8fafc" stroke="#d97706" stroke-width="1.5"/>
+      <text x="354" y="106" fill="#0f172a" font-size="9.5" font-weight="700" text-anchor="middle">Stage 8 Governance: capstone/drift_and_feedback.py</text>
+      <text x="354" y="120" fill="#334155" font-size="8" text-anchor="middle">SQLite Lineage (model_versions, predictions, feedback) + PSI Drift Monitor (&lt;0.10 / 0.10–0.25 / &gt;0.25)</text>
+      <text x="354" y="131" fill="#64748b" font-size="7.5" text-anchor="middle">Triggers Offline Retrain &amp; Export Pipeline on CRITICAL Covariate Shift</text>
+
+      <line x1="446" y1="62" x2="446" y2="80" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <polygon points="442,80 446,86 450,80" fill="#d97706"/>
+      <line x1="264" y1="86" x2="264" y2="68" stroke="#d97706" stroke-width="1.5" stroke-dasharray="3,2"/>
+      <polygon points="260,68 264,62 268,68" fill="#d97706"/>
+    </svg>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 2 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 3: STAGE 2 DATA PROVENANCE ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Stage 2: Data Provenance &amp; Hygiene</span>
+    </div>
+
+    <h1>Stage 2: Data Provenance, Ingestion &amp; Anti-Leakage Hygiene</h1>
+    <h2>2.1 Historical Training &amp; Backtest Dataset</h2>
+    <p>
+      Historical market data is ingested programmatically via <code>backend/ml/data_loader.py</code> using
+      <code>yfinance</code> over a 10-year daily horizon (<code>period="10y"</code>, <code>interval="1d"</code>,
+      <code>auto_adjust=True</code>). The aligned dataset contains <strong>2,515 daily observations</strong>
+      spanning <strong>2016-12-14 to 2026-12-14</strong>, cached locally to
+      <code>backend/data/gold_macro_10y.parquet</code>.
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Asset / Series</th>
+          <th>Source Ticker / API</th>
+          <th>Columns Used</th>
+          <th>Economic Role in Model</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gold Futures (XAU proxy)</strong></td>
+          <td><code>GC=F</code> (yfinance)</td>
+          <td>Open, High, Low, Close, Volume</td>
+          <td>Primary price action, trend, volatility (ATR), and target returns</td>
+        </tr>
+        <tr>
+          <td><strong>US Dollar Index</strong></td>
+          <td><code>DX-Y.NYB</code> (yfinance)</td>
+          <td>Close (<code>DXY_Close</code>)</td>
+          <td>Inverse currency driver; 1d/5d/20d returns &amp; 20d rolling correlation</td>
+        </tr>
+        <tr>
+          <td><strong>US 10-Year Yield</strong></td>
+          <td><code>^TNX</code> (yfinance)</td>
+          <td>Close (<code>US10Y_Close</code>)</td>
+          <td>Opportunity cost of non-yielding bullion; 1d/5d/20d rate shocks</td>
+        </tr>
+        <tr>
+          <td><strong>Live Spot &amp; PKR FX</strong></td>
+          <td>Twelve Data (Fallback: Yahoo)</td>
+          <td><code>XAU/USD</code>, <code>USD/PKR</code></td>
+          <td>Live $/oz pricing + exact PKR/Tola (11.6638g) &amp; PKR/10g conversions</td>
+        </tr>
+        <tr>
+          <td><strong>Live Macro Headlines</strong></td>
+          <td>Finnhub API (Fallback: Yahoo RSS)</td>
+          <td>Headline, Source, Timestamp, URL</td>
+          <td>18-hour exponentially time-decayed macro sentiment score</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2.2 Strict Anti-Leakage Alignment Rules</h2>
+    <p>
+      Cross-asset time-series alignment is a primary vector for subtle look-ahead bias. Our ingestion pipeline
+      enforces four non-negotiable hygiene invariants:
+    </p>
+    <ol>
+      <li>
+        <strong>Calendar Normalization:</strong> All downloaded indices are stripped of exchange timezones,
+        normalized to calendar dates, deduplicated keeping the latest bar, and sorted strictly ascending.
+      </li>
+      <li>
+        <strong>Left-Join on Gold Trading Calendar:</strong> <code>DXY_Close</code> and <code>US10Y_Close</code>
+        are left-joined onto Gold trading dates so non-gold market closures never drop valid gold sessions.
+      </li>
+      <li>
+        <strong>Forward-Fill Only (<code>ffill()</code> — Never <code>bfill()</code>):</strong> US bond market
+        holidays (e.g., Columbus Day, Veterans Day) leave missing <code>^TNX</code> closes on days Gold trades.
+        Gaps are filled strictly forward from the last observed close. Backward-filling (<code>bfill()</code>) is
+        explicitly prohibited because it leaks future macro closes into historical feature rows. Leading rows
+        preceding the first complete macro observation are dropped.
+      </li>
+      <li>
+        <strong>Parquet Portability Fix:</strong> During verification on Pandas 3.1 + <code>fastparquet</code>,
+        <code>datetime64[s]</code> index serialization caused epoch-scaling corruption on reload. We fixed this
+        in <code>data_loader.py</code> by persisting <code>Date</code> as an explicit ISO-8601 string column
+        (<code>YYYY-MM-DD</code>) and parsing back to <code>DatetimeIndex</code> on load, guaranteeing identical
+        dates across both <code>fastparquet</code> and <code>pyarrow</code>.
+      </li>
+    </ol>
+
+    <h2>2.3 Live Ingestion &amp; Multi-Tier Fallback Strategy</h2>
+    <p>
+      In production (<code>frontend/src/lib/server_services.ts</code>), live analysis fetches a 6-month daily
+      history window via Yahoo Finance Chart v8 JSON API so 50-day SMAs and 20-day correlations warm up cleanly
+      before slicing the last 90 candles for the interactive chart. Real-time spot <code>XAU/USD</code> and
+      <code>USD/PKR</code> are queried from Twelve Data and cached in memory for <strong>15 minutes (TTL)</strong>
+      to stay well within free-tier rate limits, while supporting an explicit <code>?refresh=true</code> bypass
+      button in the UI.
+    </p>
+
+    <div class="callout">
+      <strong>Exact Pakistani Bullion Conversion Standard:</strong> Using international troy ounce weight
+      (<code>1 Troy Oz = 31.1035 g</code>) and South Asian bullion tola weight (<code>1 Tola = 11.6638 g</code>),
+      live PKR prices are computed deterministically as
+      <code>PKR/g = (XAU/USD × USD/PKR) / 31.1035</code>, <code>PKR/10g = PKR/g × 10</code>, and
+      <code>PKR/Tola = PKR/g × 11.6638</code>.
+    </div>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 3 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 4: STAGE 3 STATIONARY FEATURES ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Stage 3: Stationary Feature Engineering</span>
+    </div>
+
+    <h1>Stage 3: Stationary Feature Engineering &amp; Preprocessing</h1>
+    <h2>3.1 The Stationarity Mandate</h2>
+    <p>
+      Between December 2016 and December 2026, Spot Gold rose more than 3× (from ~$1,150/oz to &gt;$3,650/oz).
+      Decision trees partition feature space with axis-aligned thresholds (e.g., <code>Close &gt; 2450</code>);
+      if raw dollar prices are passed to XGBoost, the model cannot extrapolate into unseen price regimes and
+      silently degrades out-of-sample. Consequently, <strong>raw <code>Close</code>, <code>SMA_20</code>,
+      <code>SMA_50</code>, and <code>ATR_14</code> dollar values are never passed into XGBoost</strong>—they
+      are preserved strictly for chart overlays and ATR stop-loss/take-profit sizing.
+    </p>
+    <p>
+      Identical feature logic runs in offline training (<code>backend/ml/features.py:compute_features</code>)
+      and live serverless inference (<code>frontend/src/lib/xgb_inference.ts:computeStationaryFeatures</code>).
+    </p>
+
+    <h2>3.2 Complete 14-Feature Matrix Specification</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature Name</th>
+          <th>Mathematical Definition</th>
+          <th>Domain / Scale</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><code>dist_sma_20</code></td><td>(Close − SMA<sub>20</sub>) / SMA<sub>20</sub></td><td>Dimensionless % deviation</td></tr>
+        <tr><td>2</td><td><code>dist_sma_50</code></td><td>(Close − SMA<sub>50</sub>) / SMA<sub>50</sub></td><td>Dimensionless % deviation</td></tr>
+        <tr><td>3</td><td><code>rsi_14</code></td><td>Wilder 14-day RSI via <code>ewm(alpha=1/14, adjust=False)</code></td><td>Bounded [0, 100]</td></tr>
+        <tr><td>4</td><td><code>macd_hist_norm</code></td><td>(EMA<sub>12</sub> − EMA<sub>26</sub> − Signal<sub>9</sub>) / Close</td><td>Price-normalized momentum</td></tr>
+        <tr><td>5</td><td><code>atr_pct_14</code></td><td>Wilder ATR<sub>14</sub> / Close</td><td>Normalized daily volatility</td></tr>
+        <tr><td>6</td><td><code>bb_pos_20</code></td><td>(Close − BB<sub>low,20</sub>) / (BB<sub>high,20</sub> − BB<sub>low,20</sub>) (ddof=0)</td><td>Relative band position</td></tr>
+        <tr><td>7–9</td><td><code>dxy_ret_1d / 5d / 20d</code></td><td>(DXY<sub>t</sub> − DXY<sub>t-k</sub>) / DXY<sub>t-k</sub> for k ∈ {1, 5, 20}</td><td>Scale-invariant FX returns</td></tr>
+        <tr><td>10–12</td><td><code>us10y_diff_1d / 5d / 20d</code></td><td>US10Y<sub>t</sub> − US10Y<sub>t-k</sub> for k ∈ {1, 5, 20}</td><td>First-difference rate shocks</td></tr>
+        <tr><td>13</td><td><code>corr_gold_dxy_20</code></td><td>20-day rolling Pearson corr(r<sub>gold,1d</sub>, dxy_ret_1d)</td><td>Bounded [-1, +1]</td></tr>
+        <tr><td>14</td><td><code>corr_gold_10y_20</code></td><td>20-day rolling Pearson corr(r<sub>gold,1d</sub>, us10y_diff_1d)</td><td>Bounded [-1, +1]</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3.3 Production Feature Importances (Trailing 756-Day Model)</h2>
+    <p>
+      Extracted directly from <code>backend/models/model_meta.json</code> (trained on 2023-12-11 to 2026-12-11,
+      612 non-neutral samples, <code>positive_class_ratio = 0.5784</code>), the model balances volatility,
+      US Dollar momentum, and Treasury yield shocks without over-relying on any single indicator:
+    </p>
+    <div style="margin: 8px 0 10px 0;">
+      <div class="bar-row"><span class="bar-label">atr_pct_14</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-val">7.94%</span></div>
+      <div class="bar-row"><span class="bar-label">dxy_ret_5d</span><div class="bar-track"><div class="bar-fill" style="width:98%"></div></div><span class="bar-val">7.80%</span></div>
+      <div class="bar-row"><span class="bar-label">us10y_diff_5d</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><span class="bar-val">7.48%</span></div>
+      <div class="bar-row"><span class="bar-label">macd_hist_norm</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><span class="bar-val">7.47%</span></div>
+      <div class="bar-row"><span class="bar-label">us10y_diff_1d</span><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><span class="bar-val">7.47%</span></div>
+      <div class="bar-row"><span class="bar-label">corr_gold_10y_20</span><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><span class="bar-val">7.32%</span></div>
+      <div class="bar-row"><span class="bar-label">dist_sma_20</span><div class="bar-track"><div class="bar-fill" style="width:89%"></div></div><span class="bar-val">7.07%</span></div>
+    </div>
+
+    <h2>3.4 Fold-Isolated RobustScaler</h2>
+    <p>
+      Financial returns exhibit heavy tails during macro shocks (e.g., March 2020 COVID liquidity crunch,
+      2022–2023 Federal Reserve rate hikes). Unlike standard z-score scaling, <code>RobustScaler()</code>
+      centers each feature by its median and scales by its interquartile range (IQR), preventing single-day
+      outliers from compressing normal observations. Crucially, the scaler is fitted <strong>strictly on
+      <code>X_train</code> inside each walk-forward fold</strong> and applied via <code>.transform()</code>
+      to <code>X_test</code>, eliminating cross-fold distribution leakage.
+    </p>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 4 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 5: STAGES 4-5 EVALUATION & ERROR ANALYSIS ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Stages 4–5: Walk-Forward Evaluation &amp; Error Analysis</span>
+    </div>
+
+    <h1>Stages 4 &amp; 5: Modeling, Walk-Forward Evaluation &amp; Error Analysis</h1>
+    <h2>4.1 Regularized XGBoost &amp; Leak-Free Walk-Forward Protocol</h2>
+    <p>
+      We train a shallow, heavily regularized <code>XGBClassifier</code> tailored for low signal-to-noise daily
+      financial series: <code>n_estimators=250</code>, <code>max_depth=3</code>, <code>learning_rate=0.03</code>,
+      <code>subsample=0.8</code>, <code>colsample_bytree=0.8</code>, <code>reg_alpha=1.0</code> (L1),
+      <code>reg_lambda=5.0</code> (L2), <code>random_state=42</code>, <code>eval_metric="logloss"</code>.
+    </p>
+    <p>
+      Validation uses an <strong>expanding walk-forward window</strong> starting at 504 trading days (~2 years),
+      enforcing a <strong>2-day embargo gap</strong> between train and test slices, and evaluating sequential
+      <strong>63-day (~1 quarter) out-of-sample folds</strong> across 2019–2026. Flat noise rows
+      (|r<sub>t+1</sub>| &le; 0.25%) are excluded only from training folds while 100% of out-of-sample days are
+      retained in the vectorized backtest with a <strong>0.03% round-trip spread/slippage cost</strong> deducted
+      on every position change.
+    </p>
+
+    <h2>4.2 Out-of-Sample Walk-Forward Results (2019-03-05 → 2026-12-03, 1,953 Days)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Performance Metric</th>
+          <th>Spec Baseline (0.56 / 0.44)</th>
+          <th>Production (0.62 / 0.38)</th>
+          <th>Analytical Takeaway</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Annualized Sharpe Ratio</strong></td><td>−0.12</td><td><strong>0.27</strong></td><td>Higher conviction filter removes noisy whipsaw trades</td></tr>
+        <tr><td><strong>Max Drawdown</strong></td><td>−45.86%</td><td><strong>−22.13%</strong></td><td>Halved peak-to-trough tail risk</td></tr>
+        <tr><td><strong>Active-Day Win Rate</strong></td><td>50.88%</td><td><strong>51.98%</strong></td><td>Modest directional edge realistic for liquid metals</td></tr>
+        <tr><td><strong>Profit Factor</strong></td><td>0.99</td><td><strong>1.13</strong></td><td>Positive net expectancy after 0.03% slippage</td></tr>
+        <tr><td><strong>Total Trades (Turnover)</strong></td><td>781</td><td><strong>615</strong></td><td>21.3% reduction in transaction cost drag</td></tr>
+        <tr><td><strong>Cumulative Strategy Return</strong></td><td>Negative</td><td><strong>+19.50%</strong></td><td>Trails Gold Buy &amp; Hold (+195.11%) in bull market</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Methodological Honesty Caveat:</strong> Tightening thresholds from <code>0.56 / 0.44</code> to
+      <code>0.62 / 0.38</code> was performed after inspecting the initial OOS curve. Although tree weights were
+      never re-fit on test data, post-hoc threshold selection introduces mild optimism and must be confirmed on
+      an untouched 2027+ forward holdout.
+    </div>
+
+    <h2>4.3 Multi-Family Comparison Scope Disclosure</h2>
+    <p>
+      <strong>Explicit Disclosure:</strong> Within this Capstone's scope, <strong>only one model family
+      (<code>XGBClassifier</code>) was trained and evaluated</strong> under the walk-forward protocol. No
+      LightGBM, Logistic Regression, Random Forest, or deep sequence models were benchmarked on the same 1,953-day
+      folds. As the immediate next research milestone, the exact same <code>generate_walk_forward_oos()</code>
+      harness should benchmark: (1) <strong>L2 Logistic Regression</strong> (linear baseline to verify whether
+      non-linear tree interactions add true OOS Sharpe), (2) <strong>LightGBM</strong> (leaf-wise regularized GBDT),
+      and (3) a <strong>1D-CNN / Ridge ensemble</strong> capturing multi-day lag sequences.
+    </p>
+
+    <h2>4.4 Actionable 50-Worst-Prediction Error Analysis Plan</h2>
+    <p>
+      Aggregate Sharpe hides <em>when</em> and <em>why</em> daily signals fail. Our concrete error-analysis protocol
+      audits the <strong>50 worst out-of-sample trade days</strong> ranked by net return
+      (<code>position × next_ret − tx_cost</code>):
+    </p>
+    <ol>
+      <li><strong>Error Slice Extraction:</strong> Join <code>oos_df</code> with <code>compute_features(df)</code> and isolate the 50 lowest <code>net_ret</code> rows where <code>position != 0</code>.</li>
+      <li><strong>Macro Event Attribution:</strong> Tag dates against FOMC rate announcements, US CPI/NFP prints, and geopolitical shocks (March 2020 liquidity shock, Feb 2022 Ukraine war, Oct 2023 Middle East escalation).</li>
+      <li><strong>Regime Break Diagnostics:</strong> Compare <code>atr_pct_14</code> and <code>corr_gold_dxy_20</code> on the 50 worst losses vs. 50 best wins. Primary hypothesis: worst losses cluster when <code>corr_gold_dxy_20</code> flips positive (safe-haven USD + Gold rallying together, breaking historical inverse correlation).</li>
+      <li><strong>Targeted Mitigations:</strong> Add a 95th-percentile <code>atr_pct_14</code> circuit breaker (forcing <code>HOLD</code> in panic regimes), dampen conviction 24h before FOMC/CPI prints, and test asymmetric thresholds (e.g., <code>0.60</code> Long / <code>0.32</code> Short) to respect Gold's secular upward drift.</li>
+    </ol>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 5 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 6: STAGES 6-7 SERVING & PARITY ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Stages 6–7: Packaging, TS Parity &amp; Serverless Serving</span>
+    </div>
+
+    <h1>Stages 6 &amp; 7: Packaging, Cross-Language Parity &amp; Serving</h1>
+    <h2>6.1 Architectural Trade-Off: FastAPI Container vs. Netlify Serverless</h2>
+    <p>
+      We initially built a split-cloud stack (FastAPI Docker container on Hugging Face Spaces + static Next.js on
+      Netlify), then engineered a <strong>100% self-contained Next.js serverless architecture</strong> on Netlify
+      while keeping <code>backend/</code> as the reproducible offline training and export pipeline.
+    </p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Evaluation Criterion</th>
+          <th>Split-Cloud (FastAPI Docker + Netlify)</th>
+          <th>Self-Contained Next.js Serverless (Deployed)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Cold-Start Latency</strong></td><td>Free HF Spaces sleep after 48h (30–60s cold boot)</td><td>Instant serverless execution; zero CORS hops</td></tr>
+        <tr><td><strong>Runtime Footprint</strong></td><td>~450 MB Python image (<code>xgboost</code>, <code>pandas</code>)</td><td>Zero Python runtime; ~310 KB JSON artifacts bundled</td></tr>
+        <tr><td><strong>Operational Simplicity</strong></td><td>Two repos, cross-origin env sync, separate deploys</td><td>Single GitHub push → automatic Netlify CI/CD</td></tr>
+        <tr><td><strong>Retraining Path</strong></td><td>Direct Python execution inside backend repo</td><td>Offline <code>ml.train</code> + <code>ml.export_artifacts</code> → git push</td></tr>
+      </tbody>
+    </table>
+
+    <h2>6.2 Zero-Dependency TypeScript XGBoost Tree Engine &amp; Parity Proof</h2>
+    <p>
+      <code>backend/ml/export_artifacts.py</code> exports <code>xgb_xau.json</code> (250 trees),
+      <code>model_meta.json</code>, <code>backtest_metrics.json</code>, and <code>scaler.json</code>
+      (<code>center</code> and <code>scale</code> arrays in exact <code>FEATURE_COLS</code> order) into
+      <code>frontend/src/data/</code>. In <code>frontend/src/lib/xgb_inference.ts</code>, we ported pandas
+      <code>ewm(alpha, min_periods, adjust=False)</code>, population standard deviation (<code>ddof=0</code>),
+      and 20-day rolling Pearson correlations verbatim, then traversed all 250 trees starting from the logit
+      <code>base_score</code> (<em>ln(p / (1 − p))</em> with <em>p = 0.57843137</em>) using strict <code>&lt;</code>
+      splits and logistic sigmoid output.
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Verification Date</th>
+          <th>Python <code>XGBClassifier.predict_proba</code></th>
+          <th>TypeScript <code>predictBullishProbability</code></th>
+          <th>Absolute Error</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>2026-12-10</code></td><td><code>0.29656646</code></td><td><code>0.29656643</code></td><td><code>2.89e-8</code></td><td><span class="badge-ok">PASS (&lt;1e-5)</span></td></tr>
+        <tr><td><code>2026-12-11</code></td><td><code>0.25037137</code></td><td><code>0.25037142</code></td><td><code>5.11e-8</code></td><td><span class="badge-ok">PASS (&lt;1e-5)</span></td></tr>
+        <tr><td><code>2026-12-14</code></td><td><code>0.37315160</code></td><td><code>0.37315161</code></td><td><code>1.19e-8</code></td><td><span class="badge-ok">PASS (&lt;1e-5)</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>6.3 Production API Resilience &amp; LLM Guardrails</h2>
+    <p>
+      Live end-to-end testing uncovered three real-world external API failure modes that we resolved with
+      deterministic fallbacks and strict prompt engineering across <code>/api/health</code>,
+      <code>/api/backtest</code>, and <code>/api/analyze</code>:
+    </p>
+    <ul>
+      <li>
+        <strong>Hugging Face HTTP 402 Credits Exhausted:</strong> When Hugging Face Inference Providers returned
+        HTTP 402 on <code>ProsusAI/finbert</code>, we implemented fast-fail detection on HTTP 401/402/403 and
+        routed all 10–12 Finnhub headlines into a single-call <strong>Groq <code>openai/gpt-oss-120b</code> batch
+        financial sentiment scorer</strong> (<code>temperature=0.0</code>, strict JSON score array in
+        <code>[-1.0, +1.0]</code>), retaining an offline lexicon/VADER tier as the final safeguard.
+      </li>
+      <li>
+        <strong>Groq Model Deprecation (HTTP 404):</strong> Because <code>llama-3.3-70b-versatile</code> was
+        unavailable on the active account, we added an ordered fallback chain
+        (<code>llama-3.3-70b-versatile</code> → <code>GROQ_MODEL</code> → <code>openai/gpt-oss-120b</code> →
+        <code>openai/gpt-oss-20b</code> → deterministic 3-section rule-based template).
+      </li>
+      <li>
+        <strong>ATR Multiple Hallucination Fix:</strong> Initial LLM briefings misstated stop-loss and take-profit
+        distances as "1 ATR / 2 ATR". Tightening the system prompt to require verbatim quoting of
+        <code>1.5x ATR14</code> and <code>3.0x ATR14</code>—while computing the ATR table deterministically in
+        code—eliminated numerical drift in live briefings.
+      </li>
+    </ul>
+
+    <div class="callout-blue">
+      <strong>Standalone Verification (Zero Python Running):</strong> <code>npm run build</code> passed with zero
+      TypeScript errors. Live calls to <code>localhost:3000</code> returned HTTP 200 across <code>/</code>,
+      <code>/api/health</code>, <code>/api/backtest</code>, and <code>/api/analyze?refresh=true</code>
+      (Twelve Data XAU/USD + USD/PKR, TS XGBoost signal, Groq sentiment, and Groq 3-section briefing).
+    </div>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 6 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 7: STAGE 8 DRIFT & RESPONSIBLE AI ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Stage 8: Monitoring, Drift &amp; Responsible AI Register</span>
+    </div>
+
+    <h1>Stage 8: Monitoring, Drift Detection &amp; Responsible AI</h1>
+    <h2>8.1 SQLite Prediction &amp; Feedback Schema (Lab 14 Pattern)</h2>
+    <p>
+      To close the production feedback loop, <code>capstone/drift_and_feedback.py</code> implements a zero-dependency,
+      reproducible (<code>SEED=42</code>) SQLite observability store with three relational tables enforcing foreign-key
+      integrity:
+    </p>
+    <ul>
+      <li><code>model_versions</code> — Tracks <code>version_id</code>, <code>trained_at_utc</code>, <code>train_window_days</code>, <code>long_threshold</code>, <code>short_threshold</code>, <code>oos_sharpe</code>, and live <code>artifact_sha256</code> of <code>xgb_xau.json</code>.</li>
+      <li><code>predictions</code> — Logs each live inference (<code>timestamp_utc</code>, <code>spot_price</code>, <code>prob_bullish</code>, <code>signal</code>, <code>atr_14</code>, <code>sentiment_score</code>, and JSON-serialized feature vector).</li>
+      <li><code>feedback</code> — Records delayed next-day realized close, <code>realized_ret_1d</code>, <code>actual_label</code>, net PnL after 0.03% cost, and optional human analyst override, enabling live rolling win-rate SQL joins.</li>
+    </ul>
+
+    <h2>8.2 Population Stability Index (PSI) Drift Monitor &amp; Verified Output</h2>
+    <p>
+      For each stationary feature, PSI compares the live serving distribution <em>A</em> against the reference
+      756-day training distribution <em>E</em> across <em>K = 10</em> quantile bins with Laplace smoothing:
+    </p>
+    <div class="formula-box">
+      PSI = &Sigma;<sub>k=1..10</sub> (A<sub>k</sub> − E<sub>k</sub>) &middot; ln(A<sub>k</sub> / E<sub>k</sub>)
+      &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+      &lt; 0.10: OK &nbsp;&bull;&nbsp; 0.10–0.25: WARNING &nbsp;&bull;&nbsp; &gt; 0.25: CRITICAL
+    </div>
+    <div class="code-block">$ python capstone/drift_and_feedback.py
+Model Version   : xgb_xau_v1.1.0 (sha256: 1202f8e59085...)
+SQLite Records  : 30 predictions | 30 feedback rows
+Live Perf Join  : 10 active trades | Win Rate: 50.0% | Cum Net PnL: -1.9044%
+------------------------------------------------------------------------
+Feature Scenario                 |      PSI | Status     | Expected
+atr_pct_14 (stable)              |   0.0618 | OK         | OK
+dxy_ret_5d (moderate shift)      |   0.2218 | WARNING    | WARNING
+us10y_diff_5d (regime break)     |   2.3391 | CRITICAL   | CRITICAL
+ALL CHECKS PASSED: SQLite schema (model_versions, predictions, feedback) + PSI bands OK.</div>
+
+    <h2>8.3 Responsible AI Risk &amp; Governance Register</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Risk Category</th>
+          <th>Failure Mode</th>
+          <th>Severity</th>
+          <th>Mitigation &amp; Control</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>RAI-01</strong></td>
+          <td>Financial Harm</td>
+          <td>User treats BUY/SELL output as guaranteed trading advice</td>
+          <td><span class="badge-crit">High</span></td>
+          <td>Persistent UI &amp; Model Card disclaimer; OOS Sharpe (0.27) &amp; MaxDD (−22.13%) shown openly next to signals</td>
+        </tr>
+        <tr>
+          <td><strong>RAI-02</strong></td>
+          <td>Look-Ahead Leakage</td>
+          <td>Future macro/price data inflates historical backtest</td>
+          <td><span class="badge-crit">High</span></td>
+          <td>Strict <code>ffill()</code> only, 2-day embargo gap, fold-isolated <code>RobustScaler</code>, flat rows preserved in OOS folds</td>
+        </tr>
+        <tr>
+          <td><strong>RAI-03</strong></td>
+          <td>LLM Hallucination</td>
+          <td>Briefing fabricates SL/TP prices or ATR multiples</td>
+          <td><span class="badge-warn">Med</span></td>
+          <td>ATR levels computed deterministically in code; strict JSON schema &amp; verbatim 1.5×/3.0× prompt constraint</td>
+        </tr>
+        <tr>
+          <td><strong>RAI-04</strong></td>
+          <td>Covariate Drift</td>
+          <td>Macro regime shift degrades live accuracy silently</td>
+          <td><span class="badge-warn">Med</span></td>
+          <td>SQLite feedback tracking + weekly PSI drift alerts (&gt;0.25 triggers offline retrain &amp; artifact export)</td>
+        </tr>
+        <tr>
+          <td><strong>RAI-05</strong></td>
+          <td>Secret Exposure</td>
+          <td>API keys committed to public GitHub repository</td>
+          <td><span class="badge-crit">High</span></td>
+          <td><code>.gitignore</code> blocks <code>.env</code> and <code>.env*.local</code>; secrets injected only via Netlify Site Settings</td>
+        </tr>
+        <tr>
+          <td><strong>RAI-06</strong></td>
+          <td>Provider Outage</td>
+          <td>Twelve Data, Finnhub, HF, or Groq fails mid-session</td>
+          <td><span class="badge-warn">Med</span></td>
+          <td>Multi-tier fallbacks (Yahoo, RSS, Groq sentiment, lexicon, rule template) with live provider attribution badges</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 7 of 8</span>
+    </div>
+  </section>
+
+  <!-- ==================== PAGE 8: CONCLUSION, VERIFICATION & REFERENCES ==================== -->
+  <section class="page">
+    <div class="running-header">
+      <span>XAU/USD Quantitative &amp; Agentic AI Analyst — Capstone Report</span>
+      <span>Conclusion, Verification &amp; References</span>
+    </div>
+
+    <h1>Conclusion &amp; Key Engineering Takeaways</h1>
+    <p>
+      This Capstone demonstrates that rigorous end-to-end machine learning engineering—grounded in data hygiene,
+      stationarity, honest walk-forward evaluation, cross-language numerical verification, and operational
+      observability—is far more valuable than chasing inflated in-sample accuracy. By openly reporting a
+      modest out-of-sample Sharpe Ratio of <strong>0.27</strong> (and its secular underperformance against
+      passive Gold Buy &amp; Hold), documenting post-hoc threshold caveats, and disclosing single-family scope,
+      the project adheres strictly to scientific integrity and Responsible AI standards.
+    </p>
+    <p>
+      Architecturally, porting a 250-tree <code>XGBClassifier</code> and <code>RobustScaler</code> from Python
+      to zero-dependency TypeScript with <strong>5.11×10<sup>-8</sup></strong> parity enabled a 100%
+      self-contained Netlify serverless deployment that eliminates cold-start container latency while delivering
+      live Twelve Data spot &amp; PKR bullion pricing, Finnhub macro news, Groq LLM financial sentiment, and
+      grounded 1:2.0 ATR portfolio briefings in a single unified terminal.
+    </p>
+
+    <h2>Reproducibility &amp; Single-Command Verification</h2>
+    <p>
+      All code, trained artifacts, and Capstone governance files are version-controlled in
+      <code>https://github.com/ahmad-is94/Quant_trading_model-XGboost-</code>. Graders can verify every layer
+      locally with the following commands:
+    </p>
+    <div class="code-block"># 1. Verify Stage 8 SQLite Monitoring &amp; PSI Drift Smoke Test (zero external dependencies)
+python capstone/drift_and_feedback.py
+
+# 2. Optional: Re-run Offline Python ML Pipeline &amp; Export Artifacts to Frontend
+cd backend
+python -m ml.data_loader &amp;&amp; python -m ml.train &amp;&amp; python -m ml.backtest &amp;&amp; python -m ml.export_artifacts
+
+# 3. Optional: Run Self-Contained Next.js Production Server Locally
+cd ../frontend
+npm install &amp;&amp; npm run build &amp;&amp; npm run start
+# Open http://localhost:3000 (Endpoints: /api/health, /api/backtest, /api/analyze)</div>
+
+    <h2>Deliverables Index (<code>capstone/</code>)</h2>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Artifact</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>capstone/MODEL_CARD.md</code></td><td>Standardized model card (provenance, OOS metrics, parity, limitations, ethics, changelog)</td></tr>
+        <tr><td><code>capstone/TECHNICAL_REPORT.md</code></td><td>Markdown source of the 8-stage technical report (Figure 16.1)</td></tr>
+        <tr><td><code>capstone/Ahmad_Ali_70177681_AI_Capstone_Report.pdf</code></td><td>Print-ready 8-page formatted Capstone report submitted for AI-101L</td></tr>
+        <tr><td><code>capstone/drift_and_feedback.py</code></td><td>Seeded Lab 14 SQLite schema + PSI drift monitor with self-check smoke test</td></tr>
+        <tr><td><code>capstone/DEMO_RUNBOOK.md</code> &amp; <code>README.md</code></td><td>Timed 15-minute live defense script, Q&amp;A responses, and verification guide</td></tr>
+      </tbody>
+    </table>
+
+    <h2>References</h2>
+    <ol style="font-size: 8.5pt; line-height: 1.48;">
+      <li>Chen, T., &amp; Guestrin, C. (2016). <em>XGBoost: A Scalable Tree Boosting System</em>. Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD '16), pp. 785–794.</li>
+      <li>López de Prado, M. (2018). <em>Advances in Financial Machine Learning</em>. Wiley. (Chapters 3, 7 &amp; 11: Triple-barrier labeling, Purged/Embargoed Cross-Validation, and Backtest Overfitting).</li>
+      <li>Araci, D. (2019). <em>FinBERT: Financial Sentiment Analysis with Pre-trained Language Models</em>. arXiv:1908.10063.</li>
+      <li>Mitchell, M., Wu, S., Zaldivar, A., et al. (2019). <em>Model Cards for Model Reporting</em>. Proceedings of the Conference on Fairness, Accountability, and Transparency (FAT* '19), pp. 220–229.</li>
+      <li>Yurdakul, B. (2018). <em>Statistical Properties of Population Stability Index</em>. Western Michigan University Dissertations.</li>
+      <li>Wilder, J. W. (1978). <em>New Concepts in Technical Trading Systems</em>. Trend Research. (RSI-14 &amp; ATR-14 definitions).</li>
+    </ol>
+
+    <div class="running-footer">
+      <span>Ahmad Ali (SAP ID: 70177681) · BSRAI Section C · Introduction to AI</span>
+      <span>Page 8 of 8</span>
+    </div>
+  </section>
+
+</body>
+</html>

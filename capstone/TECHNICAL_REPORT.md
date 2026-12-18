@@ -1,7 +1,8 @@
 # Technical Report — XAU/USD Quantitative & Agentic AI Analyst
 
-**Course:** AI-101L — Lab 16 Capstone (End-to-End ML System Engineering)  
-**Student:** Ahmad Ali | **Student ID:** `70177681`  
+**Course:** Introduction to AI (AI-101L — Lab 16 Capstone)  
+**Professor:** Dr. M. Awais  
+**Student:** Ahmad Ali | **SAP ID:** `70177681` | **Program & Section:** BSRAI — Section C  
 **Repository:** `https://github.com/ahmad-is94/Quant_trading_model-XGboost-`  
 **Date:** December 18, 2026
 
