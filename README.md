@@ -76,3 +76,7 @@ npx netlify-cli deploy --prod --build
 ```
 
 > **HF_TOKEN permissions:** the token must be a *fine-grained* token with **"Make calls to Inference Providers"** enabled, otherwise FinBERT returns HTTP 403 and the app falls back to VADER.
+
+
+for live demonstration   open this link...
+https://personal-ai-model-xgal4.netlify.app/
